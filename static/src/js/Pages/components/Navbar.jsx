@@ -178,8 +178,7 @@ const Navbar = ({ setIsCartOpen, auth }) => {
                 <div className="hidden md:flex items-center justify-between flex-1">
                     <div className="hidden md:flex space-x-8 absolute left-1/2 transform -translate-x-1/2">
                         <Link href="/" className={`hover:opacity-70 text-lg font-semibold hover:text-blue-500 ${linkTextColor}`}>Home</Link>
-                        <Previewpage linkTextColor={linkTextColor} />
-                        <Link href="/about" className={`hover:opacity-70 text-lg font-semibold hover:text-blue-500 ${linkTextColor}`}>About</Link>
+
                     </div>
 
                     {/* Icons */}
