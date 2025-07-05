@@ -3,34 +3,39 @@ from django.http import JsonResponse, HttpResponseForbidden
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 import json
-from django.http        import JsonResponse, HttpResponseBadRequest
+from django.http import JsonResponse, HttpResponseBadRequest
 from django.contrib.auth.decorators import login_required
-from .models           import Product, Review, ReviewMedia, Category
+from .models import Product, Review, ReviewMedia, Category
 from django.db.models import Count
-
 from django.shortcuts import get_object_or_404
 from collections import defaultdict
-
-# views.py
 from django.http import JsonResponse
 from django.db.models import Q
+from django.views.decorators.http import require_GET
+
 
 
 def product_list(request):
     """
     Renders /products/ grouped by category → parent → children.
+    Supports filtering by ?category= and searching via ?q=
     """
-    qs = Product.objects.filter(images__isnull=False).distinct().prefetch_related('category__parent', 'images', 'reviews')
-
-    # 🔍 Add keyword search
-    search_query = request.GET.get('search')
-    if search_query:
-        qs = qs.filter(title__icontains=search_query)
+    qs = Product.objects.filter(images__isnull=False).distinct().prefetch_related(
+        'category__parent', 'images', 'reviews'
+    )
 
     # 🔥 Filter by multiple ?category=
     category_filter = request.GET.getlist('category')
     if category_filter:
         qs = qs.filter(category__name__in=category_filter)
+
+    # 🔍 Search by ?q=
+    query = request.GET.get("q")
+    if query:
+        qs = qs.filter(
+            Q(title__icontains=query) |
+            Q(category__name__icontains=query)
+        )
 
     # Products list
     products = []
@@ -45,12 +50,12 @@ def product_list(request):
             },
             'images': [img.image.url for img in p.images.all()],
             'price': float(p.price),
-            'reviews_count':  p.reviews.count(),
-            'is_new':         p.is_new,
-            'is_best':        p.is_best,
-            'save_amount':    p.save_amount,
-            'created_at':     p.created_at,
-            'updated_at':     p.updated_at,
+            'reviews_count': p.reviews.count(),
+            'is_new': p.is_new,
+            'is_best': p.is_best,
+            'save_amount': p.save_amount,
+            'created_at': p.created_at,
+            'updated_at': p.updated_at,
             'original_price': float(p.original_price) if hasattr(p, 'original_price') and p.original_price is not None else None
         })
 
@@ -58,11 +63,7 @@ def product_list(request):
     products_by_category = defaultdict(list)
     for p in qs:
         category_name = p.category.name
-
-        # FIX: Safely handle original_price conversion
-        original_price = None
-        if hasattr(p, 'original_price') and p.original_price is not None:
-            original_price = float(p.original_price)
+        original_price = float(p.original_price) if hasattr(p, 'original_price') and p.original_price is not None else None
 
         products_by_category[category_name].append({
             'id': p.id,
@@ -93,31 +94,32 @@ def product_list(request):
         'products': products,
         'categories': dict(category_dict),
         'activeCategories': category_filter,
-        'productsByCategory': dict(products_by_category),  # Ensure this is included
+        'productsByCategory': dict(products_by_category),
     })
 
+@require_GET
+def product_autocomplete(request):
+    query = request.GET.get("q", "").strip()
+    if not query:
+        return JsonResponse([], safe=False)
 
-def product_search(request):
-    query = request.GET.get('q', '')
+    qs = Product.objects.filter(
+        Q(title__icontains=query) | Q(category__name__icontains=query),
+        images__isnull=False
+    ).distinct()[:10]  # limit for performance
 
-    # Search products by name or description
-    results = Product.objects.filter(
-        Q(title__icontains=query) |
-        Q(description__icontains=query)
-    ).select_related('category')[:10]  # Limit to 10 results
+    results = [
+        {
+            "id": p.id,
+            "title": p.title,
+            "category": p.category.name,
+            "parent": p.category.parent.name if p.category.parent else None
+        }
+        for p in qs
+    ]
 
-    # Prepare response data
-    products_data = []
-    for product in results:
-        products_data.append({
-            'id': product.id,
-            'name': product.name,
-            'price': float(product.price),  # Convert to float for JSON serialization
-            'image_url': request.build_absolute_uri(product.image.url) if product.image else '',
-            'category': product.category.name if product.category else ''
-        })
+    return JsonResponse(results, safe=False)
 
-    return JsonResponse({'products': products_data})
 
 
 def product_detail(request, slug):

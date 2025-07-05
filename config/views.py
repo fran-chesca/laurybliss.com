@@ -62,15 +62,12 @@ def home(request):
         highlighted_products.append(product_data)
         all_flat_products.append(p)
 
-    # 2) Categorized Products
-    cats = ['Cloths', 'Cosmetic', 'Electronics']
+        # 2) Categorized Products
+    # Get the first 3 top-level (parent-less) categories
+    cats = Category.objects.filter(parent__isnull=True).order_by('id')[:3]
     products_by_category = {}
 
-    for parent_name in cats:
-        parent = Category.objects.filter(name=parent_name).first()
-        if not parent:
-            continue
-
+    for parent in cats:
         subcats = Category.objects.filter(parent=parent)
         cat_dict = {}
         all_products_list = []
@@ -82,34 +79,39 @@ def home(request):
             for p in products:
                 urls = [img.image.url for img in p.images.all()]
                 product_data = {
-                    'id':              p.id,
-                    'slug':            p.slug,
-                    'title':           p.title,
-                    'image_url':       urls[0] if urls else '',
+                    'id': p.id,
+                    'slug': p.slug,
+                    'title': p.title,
+                    'image_url': urls[0] if urls else '',
                     'hover_image_url': urls[1] if len(urls) > 1 else (urls[0] if urls else ''),
-                    'images':          urls,
-                    'price':           float(p.price),
-                    'original_price':  float(p.original_price) if p.original_price else None,
-                    'reviews_count':   p.reviews.count(),
-                    'is_new':          p.is_new,
-                    'is_best':         p.is_best,
-                    'save_amount':     p.save_amount,
+                    'images': urls,
+                    'price': float(p.price),
+                    'original_price': float(p.original_price) if p.original_price else None,
+                    'reviews_count': p.reviews.count(),
+                    'is_new': p.is_new,
+                    'is_best': p.is_best,
+                    'save_amount': p.save_amount,
                     'category': {
                         'name': p.category.name,
                         'parent': p.category.parent.name if p.category and p.category.parent else None,
-                    } if p.category else None
-
+                    } if p.category else None,
                 }
 
                 product_list.append(product_data)
                 all_products_list.append(p)
 
+            # ✅ Always include subcategory, even if empty
             if product_list:
                 cat_dict[subcat.name] = product_list
 
+        # ✅ Include the special __all__ key for flat product access
         cat_dict['__all__'] = [serialize(prod) for prod in all_products_list]
-        products_by_category[parent_name] = cat_dict
+
+        # ✅ Always include the parent category, even if subcategories are empty
+        products_by_category[parent.name] = cat_dict
+
         all_flat_products.extend(all_products_list)
+
 
     # 3) Related Products (like product_detail)
     qs = Product.objects.filter(images__isnull=False).distinct().prefetch_related('category__parent', 'images')

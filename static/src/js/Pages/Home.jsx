@@ -1,7 +1,7 @@
 // static/src/js/Pages/Home.jsx
 
-import React, { useState, useEffect } from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import React, {useState, useEffect, useRef} from 'react';
+import {Head, Link, router, usePage} from '@inertiajs/react';
 import { useCart } from './components/CartContext.jsx';
 import ShopSidebar from './components/ShopSidebar.jsx';
 import ProductTabs from './components/ProductTabs.jsx';
@@ -11,6 +11,8 @@ import BrandStorySection from './components/BrandStorySection.jsx';
 import { currencies, useCurrency } from "./components/CurrencyContext.jsx";
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
+import {FiChevronDown} from "react-icons/fi";
+import {FaCamera, FaSearch} from "react-icons/fa";
 
 function useResponsiveChunkSize() {
     const [chunkSize, setChunkSize] = useState(4);
@@ -36,10 +38,10 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
     const { highlightedProducts = [], productsByCategory = {} } = usePage().props;
 
     const slides = [
-        { image: '/static/images/dev8.png', heading: 'Glowing Skin Starts Here', subheading: 'Discover our premium skincare collection for every skin type.', buttonText: 'Shop Now', href: '/products' },
-        { image: '/static/images/dev4.jpg', heading: 'Professional Makeup', subheading: 'Elevate your look with our high‑quality makeup range.', buttonText: 'Explore', href: '/products' },
-        { image: '/static/images/dev5.jpg', heading: 'Signature Fragrances', subheading: 'Find your signature scent among our exclusive lineup.', buttonText: 'Discover', href: '/products' },
-        { image: '/static/images/dev7.jpg', heading: 'Limited‑Edition Sets', subheading: 'Shop seasonal bundles before they sell out.', buttonText: 'Browse Sets', href: '/products' },
+        { image: '/static/images/dev8.png', heading: 'Glowing Skin Starts Here', subheading: 'Discover our premium skincare collection for every skin type.' },
+        { image: '/static/images/dev4.jpg', heading: 'Professional Makeup', subheading: 'Elevate your look with our high‑quality makeup range.' },
+        { image: '/static/images/dev5.jpg', heading: 'Signature Fragrances', subheading: 'Find your signature scent among our exclusive lineup.' },
+        { image: '/static/images/dev7.jpg', heading: 'Limited‑Edition Sets', subheading: 'Shop seasonal bundles before they sell out.' },
     ];
 
     const slideDuration = 4000;
@@ -62,20 +64,24 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
     };
 
     const responsiveChunkSize = useResponsiveChunkSize();
-
-    const chunks = [];
-    for (let i = 0; i < highlightedProducts.length; i += responsiveChunkSize) {
-        chunks.push(highlightedProducts.slice(i, i + responsiveChunkSize));
-    }
-
     const [chunkIndex, setChunkIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
 
+// ✅ Step 1: Filter for BEST products first
+    const bestSellers = highlightedProducts.filter((p) => p.is_best);
+
+// ✅ Step 2: Chunk AFTER filtering
+    const chunks = [];
+    for (let i = 0; i < bestSellers.length; i += responsiveChunkSize) {
+        chunks.push(bestSellers.slice(i, i + responsiveChunkSize));
+    }
+
+// ✅ Step 3: Reset index if chunks change
     useEffect(() => {
-        // Reset chunk index if chunk count changes
         if (chunkIndex >= chunks.length) setChunkIndex(0);
     }, [responsiveChunkSize, highlightedProducts]);
 
+// Navigation handlers
     const nextChunk = () => {
         if (chunkIndex < chunks.length - 1) setChunkIndex(chunkIndex + 1);
     };
@@ -154,6 +160,73 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
         localStorage.setItem('currency', selectedCurrency.code);
     }, [selectedCurrency]);
 
+    const [query, setQuery] = useState("");
+    const [suggestions, setSuggestions] = useState([]);
+    const [selected, setSelected] = useState(null);
+    const [isFocused, setIsFocused] = useState(false);
+    const debounceRef = useRef(null);
+
+
+    useEffect(() => {
+        if (!query) return setSuggestions([]);
+        clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => {
+            fetch(`/products/api/autocomplete/?q=${encodeURIComponent(query)}`)
+                .then((res) => res.json())
+                .then((data) => setSuggestions(data))
+                .catch((err) => console.error("Autocomplete error", err));
+        }, 300);
+    }, [query]);
+
+    const handleSelect = (item) => {
+        setQuery(item.title);
+        setSelected(item);
+        setIsFocused(false);
+        router.get("/products", { q: item.title }, { preserveState: true });
+    };
+
+    const handleSearch = () => {
+        if (selected?.category) {
+            router.get("/products", { category: selected.category });
+        } else if (suggestions.length > 0) {
+            router.get("/products", { category: suggestions[0].category });
+        } else if (query.trim()) {
+            router.get("/products", { q: query }, { preserveState: true });
+        }
+    };
+
+    const handleKeyDown = (e) => {
+        if (e.key === "Enter") handleSearch();
+    };
+
+    const searchInputRef = useRef(null);
+
+
+    const fetchSuggestions = async (query) => {
+        if (!query.trim()) {
+            setSuggestions([]);
+            return;
+        }
+
+        try {
+            const res = await fetch(`/products/api/products/suggestions/?q=${encodeURIComponent(query)}`);
+            if (res.ok) {
+                const data = await res.json();
+                setSuggestions(data.suggestions || []);
+                console.log("Fetched suggestions:", data.suggestions);
+            } else {
+                console.error('Failed to fetch suggestions:', res.status);
+            }
+        } catch (err) {
+            console.error('Suggestion fetch error:', err);
+        }
+    };
+
+    useEffect(() => {
+        const debounce = setTimeout(() => fetchSuggestions(query), 200);
+        return () => clearTimeout(debounce);
+    }, [query]);
+
     return (
         <>
             <Head title="Home" />
@@ -167,7 +240,67 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                 <div className="absolute inset-0 bg-opacity-30 flex flex-col justify-center items-start px-8 md:px-20">
                     <h1 className="text-white text-4xl md:text-6xl font-bold mb-4">{slides[currentSlide].heading}</h1>
                     <p className="text-white text-lg md:text-xl mb-6 max-w-lg">{slides[currentSlide].subheading}</p>
-                    <Link href={slides[currentSlide].href} className="bg-white text-black px-6 py-3 font-semibold hover:bg-gray-200">{slides[currentSlide].buttonText}</Link>
+                    {/* Search */}
+                    <div className="relative w-[500px] z-10">
+                        <div className="flex items-center border border-gray-300 bg-white rounded-full overflow-hidden">
+
+                            <input
+                                ref={searchInputRef}
+                                type="text"
+                                placeholder="lululemon sets women"
+                                className="flex-1 px-4 py-2 text-sm focus:outline-none"
+                                value={query}
+                                onChange={(e) => {
+                                    setQuery(e.target.value);
+                                    setSelected(null);
+                                    // Add this to fetch suggestions when typing
+                                    fetchSuggestions(e.target.value);
+                                }}
+                                onFocus={() => {
+                                    console.log("Input focused"); // Debugging
+                                    setIsFocused(true);
+                                    if (query.length > 0) {
+                                        fetchSuggestions(query);
+                                    }
+                                }}
+                                onBlur={() => {
+                                    // Add slight delay to allow click on suggestions
+                                    setTimeout(() => setIsFocused(false), 200);
+                                }}
+                                onKeyDown={handleKeyDown}
+                            />
+
+                            <div className="px-3 border-r border-gray-300 cursor-pointer">
+                                <FaCamera className="text-gray-600" />
+                            </div>
+
+                            <button
+                                onClick={handleSearch}
+                                className="bg-orange-500 text-white px-5 py-2 rounded-full flex items-center gap-2"
+                            >
+                                <FaSearch />
+                                Search
+                            </button>
+                        </div>
+
+                        {/* Suggestions Dropdown */}
+                        {isFocused && suggestions.length > 0 && (
+                            <div className="absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-md mt-1 max-h-60 overflow-y-auto shadow-lg z-10">
+                                {suggestions.map((item, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                                        onMouseDown={() => handleSelect(item)}
+                                    >
+                                        <span className="font-medium">{item.title}</span>
+                                        <span className="text-gray-500 text-xs ml-2">
+                            ({item.category})
+                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
                 <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-3">
                     {slides.map((_, i) => (
@@ -220,88 +353,88 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                                 <div className="absolute top-1 left-1 flex flex-col items-start space-y-0.5 z-20 w-max">
                                     {p.is_new && (
                                         <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded inline-block">
-                                            NEW
+                                          NEW
                                         </span>
                                     )}
                                     {p.is_best && (
                                         <span className="bg-black text-white text-xs px-2 py-1 rounded inline-block">
-                                            BEST
+                                          BEST
                                         </span>
                                     )}
                                     {p.save_amount != null && (
                                         <span className="bg-red-600 text-white text-xs px-2 py-1 rounded inline-block">
-                                            SAVE FCFA{p.save_amount}
+                                          SAVE FCFA{p.save_amount}
                                         </span>
                                     )}
                                 </div>
 
 
-                                {/* Images */}
+                            {/* Images */}
+                            <Link
+                                href={`/products/${p.slug}`}
+                                className="block group relative overflow-hidden h-48 w-full"
+                            >
+                                <img
+                                    src={p.image1}
+                                    alt={p.title}
+                                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out group-hover:opacity-0"
+                                />
+                                <img
+                                    src={p.image2}
+                                    alt={`${p.title} hover`}
+                                    className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100"
+                                />
+                            </Link>
+
+                            {/* Info */}
+                            <div className="p-4">
                                 <Link
                                     href={`/products/${p.slug}`}
-                                    className="block group relative overflow-hidden h-48 w-full"
+                                    className="block text-xl font-semibold mb-2"
                                 >
-                                    <img
-                                        src={p.image1}
-                                        alt={p.title}
-                                        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out group-hover:opacity-0"
-                                    />
-                                    <img
-                                        src={p.image2}
-                                        alt={`${p.title} hover`}
-                                        className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100"
-                                    />
+                                    {p.title}
                                 </Link>
-
-                                {/* Info */}
-                                <div className="p-4">
-                                    <Link
-                                        href={`/products/${p.slug}`}
-                                        className="block text-xl font-semibold mb-2"
-                                    >
-                                        {p.title}
-                                    </Link>
-                                    <p className="text-sm text-gray-600">{p.category.name}</p>
-                                    <div className="flex items-center text-sm text-gray-600 mb-2">
-                                        {[...Array(5)].map((_, idx) => (
-                                            <span
-                                                key={idx}
-                                                className={
-                                                    idx < Math.round(p.reviews_count / 5)
-                                                        ? 'text-green-900 mr-1'
-                                                        : 'text-gray-300 mr-1'
-                                                }
-                                            >
-                                                          ★
-                                                        </span>
-                                        ))}
-                                        <span>{p.reviews_count} Reviews</span>
-                                    </div>
-                                    <div className="flex items-baseline justify-center mb-4">
-              <span className="text-xl font-bold text-red-500">
-                {selectedCurrency.symbol}
-                  {convertAmount(p.price).toFixed(2)}
-              </span>
-                                        {p.original_price && (
-                                            <span className="ml-2 text-gray-400 line-through">
-                  {selectedCurrency.symbol}
-                                                {convertAmount(p.original_price).toFixed(2)}
-                </span>
-                                        )}
-                                    </div>
-
-                                    {/* Add to Cart */}
-                                    <button
-                                        aria-label="Add to cart"
-                                        className="w-full relative border py-2 text-center uppercase font-bold overflow-hidden group add-to-cart-btn"
-                                        onClick={() => handleAddToCart(p)}
-                                    >
-                                        <span className="relative z-10 transition-colors duration-300 group-hover:text-white">
-                                            Add to cart
-                                        </span>
-                                        <span className="absolute inset-0 bg-black transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"></span>
-                                    </button>
+                                <p className="text-sm text-gray-600">{p.category.name}</p>
+                                <div className="flex items-center text-sm text-gray-600 mb-2">
+                                    {[...Array(5)].map((_, idx) => (
+                                        <span
+                                            key={idx}
+                                            className={
+                                                idx < Math.round(p.reviews_count / 5)
+                                                    ? 'text-green-900 mr-1'
+                                                    : 'text-gray-300 mr-1'
+                                            }
+                                        >
+                                                      ★
+                                                    </span>
+                                    ))}
+                                    <span>{p.reviews_count} Reviews</span>
                                 </div>
+                                <div className="flex items-baseline justify-center mb-4">
+                                      <span className="text-xl font-bold text-red-500">
+                                        {selectedCurrency.symbol}
+                                          {convertAmount(p.price).toFixed(2)}
+                                      </span>
+                                    {p.original_price && (
+                                        <span className="ml-2 text-gray-400 line-through">
+                                              {selectedCurrency.symbol}
+                                            {convertAmount(p.original_price).toFixed(2)}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {/* Add to Cart */}
+                                <button
+                                    aria-label="Add to cart"
+                                    className="w-full relative border py-2 text-center uppercase font-bold overflow-hidden group add-to-cart-btn"
+                                    onClick={() => handleAddToCart(p)}
+                                >
+                                    <span className="relative z-10 transition-colors duration-300 group-hover:text-white">
+                                        Add to cart
+                                    </span>
+                                    <span className="absolute inset-0 bg-black transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"></span>
+                                </button>
+                            </div>
                             </div>
                         ))}
                     </div>
@@ -312,7 +445,7 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                             {chunkIndex > 0 && (
                                 <button
                                     onClick={prevChunk}
-                                    className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-50 rounded-full shadow-lg"
+                                    className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-10 rounded-full shadow-lg"
                                 >
                                     <ChevronLeftIcon className="h-5 w-5" />
                                 </button>
@@ -320,7 +453,7 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                             {chunkIndex < chunks.length - 1 && (
                                 <button
                                     onClick={nextChunk}
-                                    className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-50 rounded-full shadow-lg"
+                                    className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-10 rounded-full shadow-lg"
                                 >
                                     <ChevronRightIcon className="h-5 w-5" />
                                 </button>
@@ -352,7 +485,9 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                 <TestimonialCarousel />
             </section>
 
-            <section className="mt-2 max-w-7xl mx-auto px-4"><PromoSection /></section>
+            <section className="mt-2 max-w-7xl mx-auto px-4">
+                <PromoSection productsByCategory={productsByCategory} />
+            </section>
 
             <section className="mt-2 max-w-7xl mx-auto px-4 mb-20"><BrandStorySection /></section>
         </>

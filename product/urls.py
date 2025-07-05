@@ -10,6 +10,7 @@ urlpatterns = [
     path('<int:product_id>/review-updated/', views.review_updated, name='review-updated' ),
     path('', views.product_list, name='product_list'),
     path('<slug:slug>/', views.product_detail, name='product_detail'),  # ← keep this at the end
-    path('api/products/search/', views.product_search, name='api_products_search'),
+    path('api/autocomplete/', views.product_autocomplete, name='product-autocomplete'),
+    path('api/products/suggestions/', views.product_suggestions, name='product_suggestions'),
 
 ]

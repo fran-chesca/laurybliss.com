@@ -92,15 +92,24 @@ function ProductCard({
 
     return (
         <div className="rounded-lg overflow-hidden shadow-sm w-full bg-gray-100 relative">
-            <div className="absolute top-2 left-2 flex flex-col space-y-1 z-10 px-2">
-                {is_new && <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded">NEW</span>}
-                {is_best && <span className="bg-black text-white text-xs px-2 py-1 rounded">BEST</span>}
+            <div className="absolute top-1 left-1 flex flex-col items-start space-y-0.5 z-20 w-max">
+                {is_new && (
+                    <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded inline-block">
+                                          NEW
+                                        </span>
+                )}
+                {is_best && (
+                    <span className="bg-black text-white text-xs px-2 py-1 rounded inline-block">
+                                          BEST
+                                        </span>
+                )}
                 {save_amount != null && (
-                    <span className="bg-red-600 text-white text-xs px-2 py-1 rounded">
-            SAVE FCFA{save_amount}
-          </span>
+                    <span className="bg-red-600 text-white text-xs px-2 py-1 rounded inline-block">
+                                          SAVE FCFA{save_amount}
+                                        </span>
                 )}
             </div>
+
 
             <Link href={`/products/${slug}`}>
                 <img
@@ -165,19 +174,31 @@ function ProductCard({
 
 export default function ProductTabs({ isCartOpen, setIsCartOpen }) {
     const { productsByCategory = {} } = usePage().props;
-    const categories = Object.keys(productsByCategory);
+    const categories = Object.keys(productsByCategory || {});
     const [activeTab, setActiveTab] = useState(categories[0]);
     const [activeSubcat, setActiveSubcat] = useState(null);
 
-    const subcategories = Object.keys(productsByCategory[activeTab] || {});
+    const subcategories = Object.keys(productsByCategory[activeTab] || {}).filter(key => key !== '__all__');
     useEffect(() => {
-        setActiveSubcat(subcategories[0]); // Set first subcategory as default
-    }, [activeTab]);
+        if (subcategories.length > 0) {
+            setActiveSubcat(subcategories[0]);
+        } else {
+            setActiveSubcat(null);
+        }
+    }, [activeTab, productsByCategory]);
+
 
     const getTabImage = (category, subcategory) => {
         const arr = productsByCategory[category]?.[subcategory];
         return arr?.[0]?.image_url || '';
     };
+
+    const activeProducts = (productsByCategory[activeTab]?.[activeSubcat] || []).slice(0, 4);
+
+
+    console.log("Categories:", categories);
+    console.log("productsByCategory:", productsByCategory);
+
 
     return (
         <>
@@ -204,23 +225,26 @@ export default function ProductTabs({ isCartOpen, setIsCartOpen }) {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mt-2">
                 {/* Subcategory image */}
                 <div className="md:col-span-2">
-                    <img
-                        src={getTabImage(activeTab, activeSubcat)}
-                        alt={`${activeSubcat} Model`}
-                        className="w-full h-96 md:h-[50rem] rounded-lg object-cover"
-                    />
+                    {getTabImage(activeTab, activeSubcat) && (
+                        <img
+                            src={getTabImage(activeTab, activeSubcat)}
+                            alt={`${activeSubcat || ''} Model`}
+                            className="w-full h-96 md:h-[50rem] rounded-lg object-cover"
+                        />
+                    )}
+
                 </div>
 
                 {/* Product cards */}
                 <div className="md:col-span-2 grid grid-cols-2 gap-5">
-                    {(productsByCategory[activeTab]?.[activeSubcat] || []).slice(0, 4).map(p => (
-                        <ProductCard
-                            key={p.id}
-                            {...p}
-                            setIsCartOpen={setIsCartOpen}
-                            isCartOpen={isCartOpen}
-                        />
-                    ))}
+                    {activeProducts.length > 0 ? (
+                        activeProducts.map(p => (
+                            <ProductCard key={p.id} {...p} setIsCartOpen={setIsCartOpen} isCartOpen={isCartOpen} />
+                        ))
+                    ) : (
+                        <p className="text-gray-500 col-span-2 text-center">No products available in this category.</p>
+                    )}
+
                 </div>
             </div>
         </>

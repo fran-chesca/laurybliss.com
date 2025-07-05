@@ -11,6 +11,7 @@ import {FilterProvider} from "./FilterContext.jsx";
 
 export default function AppLayout({ children }) {
     const { auth, url: inertiaUrl } = usePage().props;
+    console.log('Auth data:', auth);
     const { products = [] } = usePage().props;
     const filteredProducts = products.slice(0, 10);
     // Normalize pathname without trailing slash

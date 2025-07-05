@@ -1,310 +1,452 @@
-import React, {useState, useEffect, useRef, useMemo, useCallback} from 'react';
-import {Link, router, usePage} from '@inertiajs/react';
-import { useCurrency } from './CurrencyContext.jsx';
-import Previewpage from "./Previewpage.jsx";
-import {useMegaMenu} from "./MegaMenuContext.jsx";
-import ShopToolbar from "./ShopToolbar.jsx";
-import {useFilter} from "./FilterContext.jsx";
-import {useCart} from "./CartContext.jsx";
-import debounce from 'lodash.debounce';
+import React, { useEffect, useRef, useState } from "react";
+import { FaSearch, FaCamera, FaGlobe, FaShoppingCart, FaUser, FaBars } from "react-icons/fa";
+import {FiMenu, FiUser} from "react-icons/fi";
+import { useCart } from "./CartContext.jsx";
+import { Link, router, usePage } from "@inertiajs/react";
+
+const countries = [
+    {
+        code: "CM",
+        name: "Cameroon",
+        flag: "https://flagcdn.com/cm.svg",
+        zipExample: "PostalCode 100001",
+    },
+    {
+        code: "FR",
+        name: "France",
+        flag: "https://flagcdn.com/fr.svg",
+        zipExample: "PostalCode 75001",
+    },
+    {
+        code: "US",
+        name: "United States",
+        flag: "https://flagcdn.com/us.svg",
+        zipExample: "ZipCode 90210",
+    },
+];
+
+const currencyOptions = [
+    { code: 'CM', currency: 'XAF' },
+    { code: 'FR', currency: 'EUR' },
+    { code: 'US', currency: 'USD Dollar' },
+];
+
+// Shared NavIcons component
+const NavIcons = ({
+                      layout,
+                      showPop,
+                      setShowPop,
+                      currencyOptions,
+                      isCartHovered,
+                      setIsCartHovered,
+                      productCount,
+                      setIsCartOpen,
+                      auth,
+                      userOpen,
+                      setUserOpen,
+                      userRef,
+                  }) => (
+    <div className={`items-center ${layout === 'mobile' ? 'flex justify-around w-full' : 'flex gap-10'}`}>
+
+        {/* Language/Currency */}
+        <div
+            className="relative"
+            onMouseEnter={() => layout === 'desktop' && setShowPop(true)}
+            onMouseLeave={() => layout === 'desktop' && setShowPop(false)}
+            onClick={() => layout === 'mobile' && setShowPop(!showPop)}
+        >
+            <FaGlobe className="text-gray-600 text-lg cursor-pointer w-6 h-6" />
+            {showPop && (
+                <div className={`
+                  fixed inset-0 bg-white z-50 overflow-y-auto
+                  ${layout === 'desktop' ? 'absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[350px]' : ''}
+                `}>
+                    {/* Close button for mobile */}
+                    {layout === 'mobile' && (
+                        <button
+                            onClick={() => setShowPop(false)}
+                            className="absolute top-4 right-4 text-gray-600 text-2xl"
+                        >
+                            &times;
+                        </button>
+                    )}
+
+                    <div className={`
+        ${layout === 'desktop' ? 'relative p-4' : 'p-6'}
+      `}>
+                        {layout === 'desktop' && (
+                            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-white rotate-45 border-t border-l border-gray-200 z-[-1]"></div>
+                        )}
+
+                        <p className="font-semibold text-base mb-2">Set language and currency</p>
+                        <p className="text-gray-600 text-sm mb-3">Select your preferred language and currency.</p>
+
+                        <div className="mb-4">
+                            <p className="font-semibold text-base mb-2 text-start">Language</p>
+                            <select className="w-full p-2 border border-gray-300 rounded text-sm text-gray-700 mb-3">
+                                <option>English</option>
+                                <option>Français</option>
+                            </select>
+                        </div>
+
+                        <div className="mb-4">
+                            <p className="font-semibold text-base mb-2 text-start">Currency</p>
+                            <select className="w-full p-2 border border-gray-300 rounded text-sm text-gray-700 mb-3">
+                                {currencyOptions.map(({ code, currency }) => (
+                                    <option key={code}>{`${code} - ${currency}`}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <button className="px-4 py-2 bg-orange-500 text-white text-lg rounded-2xl w-full font-bold">
+                            Save
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+        {/* Cart */}
+        <div
+            className="relative"
+            onMouseEnter={() => layout === 'desktop' && setIsCartHovered(true)}
+            onMouseLeave={() => layout === 'desktop' && setIsCartHovered(false)}
+            onClick={() => setIsCartOpen(true)}
+        >
+            <button className="relative">
+                <FaShoppingCart className="text-gray-600 text-lg cursor-pointer w-6 h-6" />
+                {productCount > 0 && (
+                    <span className="absolute -top-1 -right-2 bg-red-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                        {productCount}
+                    </span>
+                )}
+            </button>
+            {isCartHovered && layout === 'desktop' && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-48 bg-white text-gray-700 border border-gray-200 rounded shadow-md p-3 text-sm z-20 text-center">
+                    <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-white rotate-45 border-t border-l border-gray-200 z-[-1]"></div>
+                    <p className="font-semibold">Shopping cart</p>
+                    <p className="mt-1 text-xs">
+                        {productCount === 0 ? "Your cart is empty\nGo to cart" : "Click to see your shopped products"}
+                    </p>
+                </div>
+            )}
+        </div>
+
+        {/* User Account */}
+        <div ref={userRef} className="relative">
+            {auth && auth.user ? (
+                <button
+                    onClick={() => {
+                        if (layout === 'mobile') {
+                            window.location.href = '/dashboard/';
+                        } else {
+                            setUserOpen((prev) => !prev);
+                        }
+                    }}
+                    className="hover:text-gray-700"
+                >
+                    <div className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center cursor-pointer bg-green-700 transition">
+                        <FiUser className="text-gray-600 text-xl" />
+                    </div>
+                </button>
+            ) : (
+                <a href="/accounts/login/" className="hover:text-gray-700">
+                    <div className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center cursor-pointer bg-green-700 transition">
+                        <FiUser className="text-gray-600 text-xl " />
+                    </div>
+                </a>
+            )}
+            {userOpen && auth && auth.user && layout === 'desktop' && (
+                <ul className="absolute right-0 mt-2 w-48 bg-white border border-gray-300 rounded shadow-lg text-sm z-10">
+                    <li>
+                        <Link href="/dashboard/" className="block px-4 py-2 hover:bg-gray-100">My Dashboard</Link>
+                    </li>
+                    <li className="border-t">
+                        <a href="/accounts/logout/" className="block px-4 py-2 hover:bg-gray-100 flex items-center">
+                            <div className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center cursor-pointer bg-green-700 transition">
+                                <FiUser className="text-gray-600 text-xl" />
+                            </div> Logout
+                        </a>
+                    </li>
+                </ul>
+            )}
+        </div>
+
+        {/* Create account for guest */}
+        {!auth?.user && layout === 'desktop' && (
+            <Link href="/accounts/signup/" className="bg-orange-500 text-white px-5 py-2 rounded-full font-semibold">Create account</Link>
+        )}
+    </div>
+);
 
 const Navbar = ({ setIsCartOpen, auth }) => {
-    const { isMegaOpen } = useMegaMenu();
-    const { url } = usePage();
-    const { activeCategories = [], categories = {} } = usePage().props;
-    const [products, setProducts] = useState([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
-    const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
-    const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-    const { selectedCurrency, setSelectedCurrency, currencies } = useCurrency();
-
-    const [searchQuery, setSearchQuery] = useState('');
-    const [suggestions, setSuggestions] = useState([]);
-    const searchBarRef = useRef(null);
-
-    const [mobileOpen, setMobileOpen]     = useState(false);
-    const [currencyOpen, setCurrencyOpen] = useState(false);
-    const [userOpen, setUserOpen]         = useState(false);
-
-    const currencyRef = useRef();
-    const userRef     = useRef();
-
+    const [showPopup, setShowPopup] = useState(false);
+    const [showPop, setShowPop] = useState(false);
+    const [selectedCountry, setSelectedCountry] = useState(countries[0]);
+    const [zipPlaceholder, setZipPlaceholder] = useState(countries[0].zipExample);
+    const [tempSelectedCountry, setTempSelectedCountry] = useState(countries[0]);
+    const [tempZipPlaceholder, setTempZipPlaceholder] = useState(countries[0].zipExample);
+    const [tempZipCode, setTempZipCode] = useState("");
+    const [savedZipCode, setSavedZipCode] = useState("");
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const { cart } = useCart();
-
     const productCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-
-    const filterContext = useFilter();
-
-    // Safely destructure with defaults
-    const {
-        filters = { categories: activeCategories, priceRange: [0, 1000000] },
-        setFilters,
-        sortOption = '',
-        setSortOption,
-        setLayout
-    } = filterContext || {};
-
-    const highlightMatch = (text, query) => {
-        if (!query) return text;
-        const regex = new RegExp(`(${query})`, 'gi');
-        return text.split(regex).map((part, i) =>
-            regex.test(part) ? <span key={i} className="bg-yellow-200 font-semibold">{part}</span> : part
-        );
-    };
-
-    const getNormalizedPath = (path) => path.replace(/\/$/, '') || '/';
-
-    const locationPath = typeof window !== 'undefined' ? window.location.pathname : url;
-    const normalizedPath = getNormalizedPath(locationPath);
-    const isAlwaysWhitePage = ['/products', '/about'].includes(normalizedPath);
-
-    const isHomePage = locationPath === '/';
-    const isProductDetailPage = locationPath.startsWith('/products/');
-
-    const messages = [
-        { text: 'Beware of Fake Website', icon: 'fas fa-exclamation-triangle', color: 'text-red-500' },
-        { text: 'FREE SHIPPING ON ORDERS OVER $50', icon: 'fas fa-tag', color: 'text-blue-500' },
-        { text: 'Limited Time Offer - 20% OFF!', icon: 'fas fa-tag', color: 'text-yellow-400' },
-        { text: 'Get 15% Off Your First Purchase, Subscribe now !', icon: 'fas fa-tag', color: 'text-yellow-400' },
-    ];
-
-
+    const [isCartHovered, setIsCartHovered] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [showStickySearch, setShowStickySearch] = useState(false);
+    const [query, setQuery] = useState("");
+    const [suggestions, setSuggestions] = useState([]);
+    const [selected, setSelected] = useState(null);
+    const [isFocused, setIsFocused] = useState(false);
+    const debounceRef = useRef(null);
+    const { url } = usePage();
+    const userRef = useRef(null);
+    const [userOpen, setUserOpen] = useState(false);
 
     useEffect(() => {
-        const interval = setInterval(() => setCurrentIndex((prev) => (prev + 1) % messages.length), 4000);
-        return () => clearInterval(interval);
-    }, []);
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    const response = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+                    );
+                    const data = await response.json();
+                    const userCountryCode = data.address.country_code.toUpperCase();
+                    const userPostalCode = data.address.postcode;
+                    const matchedCountry = countries.find((c) => c.code === userCountryCode);
 
-    useEffect(() => {
-        if (!isHomePage) return;
-        const handleScroll = () => setIsScrolled(window.scrollY > 200);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, [isHomePage]);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (isSearchOpen && searchBarRef.current && !searchBarRef.current.contains(event.target)) {
-                setIsSearchOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isSearchOpen]);
-
-    useEffect(() => {
-        document.body.style.overflow = isSearchOpen ? 'hidden' : '';
-        return () => { document.body.style.overflow = ''; };
-    }, [isSearchOpen]);
-
-    const shouldShowWhiteNavbar = isAlwaysWhitePage || isProductDetailPage || isCurrencyOpen || isSearchOpen || (isHomePage && (isScrolled || isHovered));
-    const navbarStyle = shouldShowWhiteNavbar ? 'bg-white text-black shadow-md' : 'bg-transparent text-white';
-    const linkTextColor = shouldShowWhiteNavbar ? 'text-black' : 'text-white';
-
-    const currentMessage = messages[currentIndex];
-    const renderStars = () => '★★★★★';
-
-    const menuRef = useRef(null);
-    const toggleButtonRef = useRef(null);
-
-
-    useEffect(() => {
-        function handler(e) {
-            if (currencyRef.current && !currencyRef.current.contains(e.target)) {
-                setCurrencyOpen(false);
-            }
-            if (userRef.current && !userRef.current.contains(e.target)) {
-                setUserOpen(false);
-            }
+                    if (matchedCountry) {
+                        setSelectedCountry(matchedCountry);
+                        setZipPlaceholder(userPostalCode || matchedCountry.zipExample);
+                        setSavedZipCode(userPostalCode || "");
+                        setTempSelectedCountry(matchedCountry);
+                        setTempZipPlaceholder(userPostalCode || matchedCountry.zipExample);
+                    }
+                } catch (error) {
+                    console.error("Geolocation lookup failed:", error);
+                }
+            });
         }
-        document.addEventListener("mousedown", handler);
-        return () => document.removeEventListener("mousedown", handler);
     }, []);
 
-    // 2) Handlers
-    const handleSortChange = e => setSortOption(e.target.value);
-    const handleFilterChange = updated => {
-        setFilters(updated);
-        router.get(
-            '/products',
-            { category: updated.categories, min_price: updated.priceRange[0], max_price: updated.priceRange[1] },
-            { preserveState: true, replace: true }
-        );
+
+    const handleClickOutside = (e) => {
+        if (userRef.current && !userRef.current.contains(e.target)) {
+            setUserOpen(false);
+        }
     };
 
-    // 3) Toolbar & sidebar visibility
-    const pathname =
-        typeof window !== 'undefined'
-            ? window.location.pathname.replace(/\/+$/, '')
-            : '/';
+    useEffect(() => {
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
-// Use these after pathname is defined
-    const isProductDetail = /^\/products\/[^/]+$/.test(pathname); // e.g., /products/shoe-123
-    const isShopAllPage = pathname === '/products';
+    useEffect(() => {
+        if (url === '/') {
+            const handleScroll = () => {
+                setShowStickySearch(window.scrollY > 300);
+            };
+            setShowStickySearch(window.scrollY > 300);
+            window.addEventListener("scroll", handleScroll);
+            return () => window.removeEventListener("scroll", handleScroll);
+        } else {
+            setShowStickySearch(true);
+        }
+    }, [url]);
 
-    const hideLayoutPatterns = [/^\/checkout$/, /^\/products\/\d+\/review/];
-    const shouldHideLayout = hideLayoutPatterns.some(rx => rx.test(pathname));
+    const handleSelect = (item) => {
+        setQuery(item.title);
+        setSelected(item);
+        setIsFocused(false);
+        router.get("/products", { q: item.title }, { preserveState: true });
+    };
 
+    const handleSearch = () => {
+        if (selected?.category) {
+            router.get("/products", { category: selected.category });
+        } else if (suggestions.length > 0) {
+            router.get("/products", { category: suggestions[0].category });
+        } else if (query.trim()) {
+            router.get("/products", { q: query }, { preserveState: true });
+        }
+    };
+
+    const handleKeyDown = (e) => {
+        if (e.key === "Enter") handleSearch();
+    };
+
+    const fetchSuggestions = async (query) => {
+        if (!query.trim()) {
+            setSuggestions([]);
+            return;
+        }
+        try {
+            const res = await fetch(`/products/api/products/suggestions/?q=${encodeURIComponent(query)}`);
+            if (res.ok) {
+                const data = await res.json();
+                setSuggestions(data.suggestions || []);
+            }
+        } catch (err) {
+            console.error('Suggestion fetch error:', err);
+        }
+    };
+
+    useEffect(() => {
+        const debounce = setTimeout(() => fetchSuggestions(query), 200);
+        return () => clearTimeout(debounce);
+    }, [query]);
+
+    const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+
+    // Prepare props for NavIcons
+    const navIconsProps = {
+        selectedCountry,
+        savedZipCode,
+        showPopup,
+        setShowPopup,
+        isDropdownOpen,
+        setIsDropdownOpen,
+        countries,
+        tempSelectedCountry,
+        tempZipCode,
+        setTempZipCode,
+        tempZipPlaceholder,
+        showPop,
+        setShowPop,
+        currencyOptions,
+        isCartHovered,
+        setIsCartHovered,
+        productCount,
+        setIsCartOpen,
+        auth,
+        userOpen,
+        setUserOpen,
+        userRef,
+    };
 
     return (
-        <div className="w-full fixed top-0 left-0 z-50">
-            {/* Warning Bar */}
-            <div className="bg-gray-800 text-white p-3 flex items-center justify-center space-x-2">
-                <div className="flex items-center font-bold space-x-2">
-                    <i className="fas fa-chevron-left"></i>
-                    <span className={`${currentMessage.color}`}><i className={currentMessage.icon}></i></span>
-                    <span>{currentMessage.text}</span>
-                    <i className="fas fa-chevron-right"></i>
-                </div>
-            </div>
-
-            {/* Navbar */}
-            <div
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-                className={`p-4 flex items-center justify-between transition-all duration-500 ease-in-out ${navbarStyle}`}
-            >
-                {/* Logo */}
-                <div className="text-4xl font-bold flex-1">
-                    <Link href="/" className="text-sky-500 px-5">DevShop</Link>
-                </div>
-
-                {/* Desktop Nav */}
-                <div className="hidden md:flex items-center justify-between flex-1">
-                    <div className="hidden md:flex space-x-8 absolute left-1/2 transform -translate-x-1/2">
-                        <Link href="/" className={`hover:opacity-70 text-lg font-semibold hover:text-blue-500 ${linkTextColor}`}>Home</Link>
-
-                    </div>
-
-                    {/* Icons */}
-                    <div className="flex ms-auto items-center space-x-8">
-                        <div className="relative"  ref={currencyRef}>
-                            <button onClick={() => setIsCurrencyOpen(!isCurrencyOpen)} className={`flex items-center hover:opacity-70 ${linkTextColor}`}>
-                                <img src={selectedCurrency.icon} alt={selectedCurrency.country} className="w-4 h-4 mr-2 object-cover" />
-                                <span>{selectedCurrency.code} {selectedCurrency.symbol}</span>
-                                <i className="fas fa-chevron-down ml-1"></i>
-                            </button>
-                            {isCurrencyOpen && (
-                                <div className="absolute right-0 mt-2 w-68 bg-white shadow-lg z-60 text-black max-h-[360px] overflow-y-auto border border-gray-300">
-                                    {currencies.map(currency => (
-                                        <button key={currency.code} className="flex items-center w-full px-3 py-2 hover:bg-gray-100"
-                                                onClick={() => {
-                                                    setSelectedCurrency(currency);
-                                                    setIsCurrencyOpen(false);
-                                                }}>
-                                            <img src={currency.icon} alt={currency.country} className="w-5 h-5 mr-3 object-cover" />
-                                            <span className="flex-1 text-left">
-                                                {currency.country}
-                                                <span className="text-gray-600"> ({currency.code} {currency.symbol})</span>
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
+        <>
+            <nav className="fixed top-0 left-0 w-full z-30 flex items-center justify-around px-6 py-2 shadow-sm bg-white">
+                <div className="w-full px-4">
+                    <div className="max-w-10xl mx-auto flex items-center justify-between space-x-6">
+                        {/* LEFT: Logo */}
+                        <div className="flex-shrink-0">
+                            <a href="/" className="block">
+                                <img
+                                    src="/static/images/Fichier 11-8.png"
+                                    alt="LAURYBLISS Logo"
+                                    className="h-15 w-auto"
+                                />
+                            </a>
                         </div>
-                        {/* User / Login */}
-                        <div ref={userRef} className="relative">
-                            {auth && auth.user ? (
-                                <button
-                                    onClick={() => setUserOpen(o => !o)}
-                                    className="hover:text-gray-700"
-                                >
-                                    <i className={`far fa-user text-xl ${linkTextColor}`}></i>
-                                </button>
-                            ) : (
-                                <a href="/accounts/login/" className="hover:text-gray-700">
-                                    <i className={`far fa-user text-xl ${linkTextColor}`}></i>
-                                </a>
-                            )}
 
-                            {userOpen && auth && auth.user && (
-                                <ul className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg text-sm">
-                                    <li>
-                                        <Link
-                                            href="/dashboard/"
-                                            className="block px-4 py-2 hover:bg-gray-100"
-                                        >
-                                            My Dashboard
-                                        </Link>
-                                    </li>
-                                    <li className="border-t">
+                        <div className="flex items-center gap-1 px-4 cursor-pointer">
+                            <FiMenu className="text-gray-500 text-lg" />
+                            <span className="text-lg text-gray-700 font-bold">Products</span>
+                        </div>
+
+                        {/* MIDDLE-LEFT: Search */}
+                        {showStickySearch && (
+                            <div className="relative w-[500px] z-10 hidden md:flex">
+                                <div className="flex items-center border border-gray-300 rounded-full overflow-hidden w-full">
+
+                                    <input
+                                        type="text"
+                                        placeholder="lululemon sets women"
+                                        className="flex-1 px-4 py-2 text-sm focus:outline-none"
+                                        value={query}
+                                        onChange={(e) => {
+                                            setQuery(e.target.value);
+                                            setSelected(null);
+                                            fetchSuggestions(e.target.value);
+                                        }}
+                                        onFocus={() => {
+                                            setIsFocused(true);
+                                            if (query.length > 0) {
+                                                fetchSuggestions(query);
+                                            }
+                                        }}
+                                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                                        onKeyDown={handleKeyDown}
+                                    />
+
+                                    <div className="px-3 border-r border-gray-300 cursor-pointer">
+                                        <FaCamera className="text-gray-600" />
+                                    </div>
+
+                                    <button
+                                        onClick={handleSearch}
+                                        className="bg-orange-500 text-white px-5 py-2 rounded-full flex items-center gap-2"
+                                    >
+                                        <FaSearch />
+                                        Search
+                                    </button>
+                                </div>
+
+                                {isFocused && suggestions.length > 0 && (
+                                    <div className="absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-md mt-1 max-h-60 overflow-y-auto shadow-lg z-10">
+                                        {suggestions.map((item, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                                                onMouseDown={() => handleSelect(item)}
+                                            >
+                                                <span className="font-medium">{item.title}</span>
+                                                <span className="text-gray-500 text-xs ml-2">({item.category})</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* MIDDLE-RIGHT: Nav Links */}
+                        <div className="hidden md:flex flex-grow justify-center">
+                            <ul className="flex space-x-6 text-gray-700">
+                                {[
+                                    { label: "Shop All", href: "/products" },
+                                    { label: "About", href: "/about" },
+                                    { label: "Contact", href: "/contact" },
+                                ].map((link, idx) => (
+                                    <li key={idx}>
                                         <a
-                                            href="/accounts/logout/"
-                                            className="block px-4 py-2 hover:bg-gray-100 flex items-center"
+                                            href={link.href}
+                                            className="relative group text-lg text-gray-700 hover:text-green-900 transition-colors duration-300"
                                         >
-                                            <i className={`far fa-user text-xl ${linkTextColor}`}></i> Logout
+                                            {link.label}
+                                            <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-green-900 transition-all duration-300 group-hover:w-full"></span>
                                         </a>
                                     </li>
-                                </ul>
-                            )}
+                                ))}
+                            </ul>
                         </div>
-                        <button onClick={() => setIsCartOpen(true)} className="relative">
-                            <i className="fas fa-shopping-bag text-xl"></i>
-                            {productCount > 0 && (
-                                <span className="absolute -top-1 -right-2 bg-red-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                    {productCount}
-                                </span>
-                            )}
-                        </button>
 
+
+                        {/* RIGHT: Icons */}
+                        <div className="hidden md:flex items-center">
+                            <NavIcons layout="desktop" {...navIconsProps} />
+                        </div>
                     </div>
                 </div>
 
-                {/* Mobile Menu Toggle */}
-                <button
-                    ref={toggleButtonRef}
-                    onClick={() => setIsMenuOpen(prev => !prev)}
-                    className={`md:hidden text-2xl focus:outline-none ${linkTextColor}`}
-                    aria-label="Toggle menu"
-                >
-                    <i className={isMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
-                </button>
-            </div>
+            </nav>
 
-            {/* Mobile Dropdown Menu */}
-            {isMenuOpen && (
-                <div ref={menuRef} className="md:hidden absolute top-full left-0 w-full bg-white shadow-lg z-60">
-                    <div className="p-4 flex flex-col space-y-4 border-t border-gray-200">
-                        <Link href="/" className="p-2 hover:bg-gray-100 rounded-md text-gray-700" onClick={() => setIsMenuOpen(false)}>Home</Link>
-                        <Link href="/products" className="p-2 hover:bg-gray-100 rounded-md text-gray-700" onClick={() => setIsMenuOpen(false)}>SHOP ALL</Link>
-                        <Link href="/story" className="p-2 hover:bg-gray-100 rounded-md text-gray-700" onClick={() => setIsMenuOpen(false)}>About</Link>
-                    </div>
+            {/* Mobile Menu */}
+            {isMobileMenuOpen && (
+                <div className="lg:hidden fixed top-16 left-0 right-0 bg-white shadow z-20 px-6 py-4">
+                    <ul className="space-y-4 text-gray-700">
+                        <li><a href="/products" className="block">shopAll</a></li>
+                        <li><a href="/about" className="block">About</a></li>
+                        <li><a href="/contact" className="block">Contact</a></li>
+                    </ul>
                 </div>
             )}
 
-            {/* Mobile Bottom Nav */}
-            <div className="fixed bottom-0 left-0 w-full bg-white border-t border-gray-300 flex justify-around items-center py-2 md:hidden z-50 shadow-md">
-                <Link href="/login" className="text-black"><i className="far fa-user text-xl"></i></Link>
-                <button onClick={() => setIsCartOpen(true)} className="relative text-black">
-                    <i className="fas fa-shopping-bag text-xl"></i>
-                    {productCount > 0 && (
-                        <span className="absolute -top-2 -right-2 bg-gray-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                            {productCount}
-                        </span>
-                    )}
-                </button>
+            {/* Bottom Mobile Nav */}
+            <div className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-300 py-2 md:hidden">
+                <NavIcons layout="mobile" {...navIconsProps} />
             </div>
-
-            {/* Toolbar */}
-            {!shouldHideLayout && isShopAllPage && !isMegaOpen && filterContext && !isProductDetail && (
-                <div className="fixed top-[116px] w-full z-50 border-t border-b border-gray-300">
-                    <ShopToolbar
-                        sortOption={sortOption}
-                        onSortChange={handleSortChange}
-                        onFilterChange={handleFilterChange}
-                        onLayoutChange={setLayout}
-                        categories={categories} // Make sure this is passed from parent
-                        activeCategories={filters.categories}
-                    />
-                </div>
-            )}
-
-        </div>
+        </>
     );
 };
 
