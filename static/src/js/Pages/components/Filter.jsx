@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import Slider from 'rc-slider';
-import 'rc-slider/assets/index.css'; // ✅ Make sure this is imported!
+import 'rc-slider/assets/index.css';
 import { currencies, useCurrency } from './CurrencyContext.jsx';
 
 export default function Filter({
@@ -19,22 +19,37 @@ export default function Filter({
 
     const { selectedCurrency, setSelectedCurrency } = useCurrency();
 
-    const handleCheckboxChange = (category) => {
+    // Handle category checkbox changes
+    const handleCheckboxChange = (categoryName) => {
         let newCategories;
-        if (activeCategories.includes(category)) {
-            newCategories = activeCategories.filter(c => c !== category);
+
+        // Check if it's a parent category with children
+        const childCategories = categories[categoryName];
+        const hasChildren = Array.isArray(childCategories) && childCategories.length > 0;
+
+        // Include all children when parent is clicked
+        const allRelated = hasChildren
+            ? [categoryName, ...childCategories.map(c => c.name)]
+            : [categoryName];
+
+        const isSelected = allRelated.every(cat => selected.categories.includes(cat));
+
+        if (isSelected) {
+            // Remove all related categories
+            newCategories = selected.categories.filter(c => !allRelated.includes(c));
         } else {
-            newCategories = [...activeCategories, category];
+            // Add all related categories (merge without duplicates)
+            newCategories = Array.from(new Set([...selected.categories, ...allRelated]));
         }
 
-        setSelected(s => ({ ...s, categories: newCategories }));
-
+        setSelected(prev => ({ ...prev, categories: newCategories }));
         onFilterChange({
             categories: newCategories,
             priceRange: selected.priceRange
         });
     };
 
+    // Handle price slider change
     const onPriceChange = (range) => {
         const updated = { ...selected, priceRange: range };
         setSelected(updated);
@@ -44,51 +59,66 @@ export default function Filter({
         });
     };
 
-
+    // Lock scroll when cart is open
     useEffect(() => {
         document.body.style.overflow = isCartOpen ? 'hidden' : '';
-        return () => {
-            document.body.style.overflow = '';
-        };
+        return () => { document.body.style.overflow = ''; };
     }, [isCartOpen]);
 
+    // Load saved currency
     useEffect(() => {
         const code = localStorage.getItem('currency');
         const saved = currencies.find(c => c.code === code);
         if (saved) setSelectedCurrency(saved);
     }, []);
 
+    // Save currency
     useEffect(() => {
         localStorage.setItem('currency', selectedCurrency.code);
     }, [selectedCurrency]);
 
-
     return (
         <div className="w-full max-w-xs p-4 bg-white rounded space-y-6">
-            {/* Category Filters */}
+            {/* Category Filter */}
             <div className="space-y-4">
                 {Object.entries(categories).map(([parentName, children]) => {
+                    const isArray = Array.isArray(children);
+                    const hasChildren = isArray && children.length > 0;
+
+                    // Standalone category
+                    if (!hasChildren) {
+                        return (
+                            <div key={parentName} className="border-b border-gray-300 px-1 pb-2">
+                                <button
+                                    onClick={() => handleCheckboxChange(parentName)}
+                                    className="w-full text-left text-gray-800 hover:text-green-600 font-medium"
+                                >
+                                    {parentName}
+                                </button>
+                            </div>
+                        );
+                    }
+
+                    // Parent with children
                     const isOpen = openParent === parentName;
                     return (
                         <div key={parentName} className="border-b border-gray-300 px-1 pb-2">
+                            {/* Only toggle open/closed, no filter on parent click */}
                             <button
                                 onClick={() => setOpenParent(isOpen ? null : parentName)}
-                                className="w-full flex justify-between items-center text-left font-medium text-gray-800 hover:text-blue-500"
+                                className="w-full flex justify-between items-center text-left font-medium text-gray-800 hover:text-green-600"
                             >
                                 <span>{parentName}</span>
-                                {isOpen ? (
-                                    <ChevronDown className="w-4 h-4" />
-                                ) : (
-                                    <ChevronRight className="w-4 h-4" />
-                                )}
+                                {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                             </button>
+
                             {isOpen && (
                                 <div className="pt-2 pl-4 space-y-2">
                                     {children.map(sub => (
                                         <label key={sub.name} className="flex items-center space-x-2 text-sm">
                                             <input
                                                 type="checkbox"
-                                                checked={activeCategories.includes(sub.name)}
+                                                checked={selected.categories.includes(sub.name)}
                                                 onChange={() => handleCheckboxChange(sub.name)}
                                             />
                                             <span>{sub.name}</span>
@@ -101,7 +131,7 @@ export default function Filter({
                 })}
             </div>
 
-            {/* Price Range */}
+            {/* Price Range Filter */}
             <div>
                 <h3 className="font-semibold mb-2">Price Range</h3>
                 <Slider

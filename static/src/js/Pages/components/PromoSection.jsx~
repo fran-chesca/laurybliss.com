@@ -1,60 +1,49 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 
-const PromoSection = ({ productsByCategory }) => {
-    // Get first two top-level categories
-    const categoryNames = Object.keys(productsByCategory || {}).filter(key => key !== '__all__').slice(0, 2);
-
-    const getFirstImageAndCategoryLink = (categoryName) => {
-        const subcategories = productsByCategory[categoryName] || {};
-        const subcatKeys = Object.keys(subcategories).filter(k => k !== '__all__');
-
-        for (const subcat of subcatKeys) {
-            const products = subcategories[subcat];
-            if (products?.length > 0) {
-                return {
-                    imageUrl: products[0].image_url,
-                    categoryName,
-                };
-            }
-        }
-
-        return {
-            imageUrl: '', // fallback
-            categoryName,
-        };
-    };
-
-    const firstPromo = getFirstImageAndCategoryLink(categoryNames[0]);
-    const secondPromo = getFirstImageAndCategoryLink(categoryNames[1]);
-
+const CategoryGrid = ({ categories }) => {
     return (
-        <div className="flex flex-col md:flex-row w-full h-[520px]">
-            <PromoCard image={firstPromo.imageUrl} category={firstPromo.categoryName} />
-            <PromoCard image={secondPromo.imageUrl} category={secondPromo.categoryName} />
+        <div className="bg-white p-6 rounded-lg shadow-md">
+            <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-semibold">Catégories</h2>
+                <Link href="/categories" className="text-blue-600 hover:underline flex items-center gap-1">
+                    Voir Tout <span>→</span>
+                </Link>
+            </div>
+            <div className="flex overflow-x-auto gap-6 scrollbar-hide">
+                {categories.map(category => (
+                    <CategoryCard
+                        key={category.id}
+                        id={category.id}
+                        name={category.name}
+                        image={category.category_image}
+                    />
+                ))}
+            </div>
         </div>
     );
 };
 
-const PromoCard = ({ image, category }) => (
-    <div className="relative w-full h-full overflow-hidden">
-        <img
-            src={image}
-            alt={category}
-            className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 flex items-center justify-center">
-            <Link
-                href={`/products?category=${encodeURIComponent(category)}`}
-                className="w-48 relative border border-black py-2 text-center uppercase font-bold overflow-hidden group bg-black text-white"
-            >
-                <span className="relative z-10 transition-colors duration-300 group-hover:text-black">
-                    Shop {category}
-                </span>
-                <span className="absolute inset-0 bg-white transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
-            </Link>
+const CategoryCard = ({ id, name, image }) => (
+    <Link
+        href={`/products?category=${id}`}
+        className="flex flex-col items-center min-w-[100px] max-w-[120px] text-center"
+    >
+        <div className="w-24 h-24 rounded-full overflow-hidden border shadow-sm mb-2 bg-gray-100">
+            {image ? (
+                <img
+                    src={image}
+                    alt={name}
+                    className="w-full h-full object-cover"
+                />
+            ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                    No Image
+                </div>
+            )}
         </div>
-    </div>
+        <p className="text-sm font-medium truncate">{name}</p>
+    </Link>
 );
 
-export default PromoSection;
+export default CategoryGrid;

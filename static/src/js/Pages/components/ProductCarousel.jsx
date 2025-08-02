@@ -76,7 +76,7 @@ const ProductCarousel = ({ setIsCartOpen, isCartOpen, products = [] }) => {
                                 </p>
                                 <button
                                     onClick={() => handleAddToCart(product)}
-                                    className="mt-1 bg-black text-white py-2 w-full hover:bg-gray-800 text-sm rounded"
+                                    className="mt-1 bg-green-700 text-white py-2 w-full text-sm rounded"
                                 >
                                     ADD
                                 </button>

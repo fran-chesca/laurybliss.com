@@ -48,6 +48,11 @@ export const CartProvider = ({ children }) => {
         return remaining > 0 ? remaining.toFixed(2) : 0;
     };
 
+    const clearCart = () => {
+        setCart([]);
+        localStorage.removeItem('cart'); // Optional: if you persist cart in localStorage
+    };
+
     return (
         <CartContext.Provider value={{
             cart,
@@ -56,7 +61,8 @@ export const CartProvider = ({ children }) => {
             freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
             calculateAmountRemainingForFreeShipping,
             discountCode,         // <--- added here
-            setDiscountCode       // <--- added here
+            setDiscountCode , // <--- added here
+            clearCart,
         }}>
             {children}
         </CartContext.Provider>
