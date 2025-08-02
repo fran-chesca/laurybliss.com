@@ -1,7 +1,7 @@
 # config/views.py
 
 from inertia import render
-from config.utils import render  # our helper that injects `auth`
+from config.utils import render, get_navbar_data  # our helper that injects `auth`
 from django.views.generic import TemplateView
 from django.contrib.auth import logout
 from django.views.decorators.http import require_POST
@@ -107,6 +107,7 @@ def home(request):
         # ✅ Include the special __all__ key for flat product access
         cat_dict['__all__'] = [serialize(prod) for prod in all_products_list]
 
+
         # ✅ Always include the parent category, even if subcategories are empty
         products_by_category[parent.name] = cat_dict
 
@@ -136,10 +137,16 @@ def home(request):
             'image_url': p.images.first().image.url if p.images.exists() else '',
         })
 
+            # --- 4) Global Categories Tree (for mega menu / navbar) ---
+
+    # ✅ Get navbar data from single source
+    navbar_data = get_navbar_data()
+    
     return render(request, 'Home', {
         'highlightedProducts': highlighted_products,
         'productsByCategory': products_by_category,
-        'relatedProducts': related_products
+        'relatedProducts': related_products,
+        **navbar_data,  # ← Only one source
     })
 
 @require_POST

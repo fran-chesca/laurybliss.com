@@ -15,11 +15,15 @@ class Category(models.Model):
         on_delete=models.CASCADE,
     )
 
+    category_image = models.ImageField(upload_to='categories/', blank=True, null=True)
+
     class Meta:
         verbose_name_plural = "Categories"
 
     def __str__(self):
         return self.name
+    
+
 
 
 class Product(models.Model):

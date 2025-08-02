@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaSearch, FaCamera, FaGlobe, FaShoppingCart, FaUser, FaBars } from "react-icons/fa";
-import {FiMenu, FiUser} from "react-icons/fi";
+import { FiMenu, FiUser } from "react-icons/fi";
 import { useCart } from "./CartContext.jsx";
 import { Link, router, usePage } from "@inertiajs/react";
+import Catnavbar from "../Catnavbar.jsx";
 
 const countries = [
     {
@@ -33,19 +34,19 @@ const currencyOptions = [
 
 // Shared NavIcons component
 const NavIcons = ({
-                      layout,
-                      showPop,
-                      setShowPop,
-                      currencyOptions,
-                      isCartHovered,
-                      setIsCartHovered,
-                      productCount,
-                      setIsCartOpen,
-                      auth,
-                      userOpen,
-                      setUserOpen,
-                      userRef,
-                  }) => (
+    layout,
+    showPop,
+    setShowPop,
+    currencyOptions,
+    isCartHovered,
+    setIsCartHovered,
+    productCount,
+    setIsCartOpen,
+    auth,
+    userOpen,
+    setUserOpen,
+    userRef,
+}) => (
     <div className={`items-center ${layout === 'mobile' ? 'flex justify-around w-full' : 'flex gap-10'}`}>
 
         {/* Language/Currency */}
@@ -201,6 +202,11 @@ const Navbar = ({ setIsCartOpen, auth }) => {
     const { url } = usePage();
     const userRef = useRef(null);
     const [userOpen, setUserOpen] = useState(false);
+    const [showCatnavbar, setShowCatnavbar] = useState(false);
+    const handleMouseLeave = () => setShowCatnavbar(false);
+    const [activeCategory, setActiveCategory] = useState(null);
+
+
 
     useEffect(() => {
         if (navigator.geolocation) {
@@ -340,10 +346,31 @@ const Navbar = ({ setIsCartOpen, auth }) => {
                             </a>
                         </div>
 
-                        <div className="flex items-center gap-1 px-4 cursor-pointer">
-                            <FiMenu className="text-gray-500 text-lg" />
-                            <span className="text-lg text-gray-700 font-bold">Products</span>
+                        <div
+                            className="relative"
+                            onMouseEnter={() => setShowCatnavbar(true)}
+                            onMouseLeave={() => {
+                                setShowCatnavbar(false);
+                                setActiveCategory(null);
+                            }}
+                        >
+                            <div className="flex items-center gap-1 px-4 cursor-pointer">
+                                <FiMenu className="text-gray-500 text-lg" />
+                                <span className="text-lg text-gray-700 font-bold">Products</span>
+                            </div>
+
+                            <Catnavbar
+                                visible={showCatnavbar}
+                                onMouseEnter={() => setShowCatnavbar(true)}
+                                onMouseLeave={() => {
+                                    setShowCatnavbar(false);
+                                    setActiveCategory(null);
+                                }}
+                                activeCategory={activeCategory}
+                                setActiveCategory={setActiveCategory}
+                            />
                         </div>
+
 
                         {/* MIDDLE-LEFT: Search */}
                         {showStickySearch && (
@@ -407,6 +434,7 @@ const Navbar = ({ setIsCartOpen, auth }) => {
                                     { label: "Shop All", href: "/products" },
                                     { label: "About", href: "/about" },
                                     { label: "Contact", href: "/contact" },
+                                    { label: "Dashboard", href: "/dashboard" },
                                 ].map((link, idx) => (
                                     <li key={idx}>
                                         <a
