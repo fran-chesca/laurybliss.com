@@ -27,7 +27,6 @@ def create_order(request):
         "phone": "...",
         "address": "...",
         "city": "...",
-        "state": "...",
         "zip": "...",
         "country": "..."
       },
@@ -58,7 +57,7 @@ def create_order(request):
     # Validate shipping fields
     required_fields = [
         'first_name', 'last_name', 'email',
-        'phone', 'address', 'city', 'state', 'zip', 'country'
+        'phone', 'address', 'city', 'zip', 'country'
     ]
     for f in required_fields:
         if not shipping.get(f) or not str(shipping.get(f)).strip():
@@ -108,7 +107,6 @@ def create_order(request):
             phone     =shipping['phone'].strip(),
             address   =shipping['address'].strip(),
             city      =shipping['city'].strip(),
-            state     =shipping['state'].strip(),
             zip_code  =shipping['zip'].strip(),
             country   =shipping['country'].strip(),
         )
@@ -185,7 +183,6 @@ def create_order(request):
         "phone": "...",
         "address": "...",
         "city": "...",
-        "state": "...",
         "zip": "...",
         "country": "..."
       },
@@ -216,7 +213,7 @@ def create_order(request):
     # Validate shipping fields
     required_fields = [
         'first_name', 'last_name', 'email',
-        'phone', 'address', 'city', 'state', 'zip', 'country'
+        'phone', 'address', 'city', 'zip', 'country'
     ]
     for f in required_fields:
         if not shipping.get(f) or not str(shipping.get(f)).strip():
@@ -266,7 +263,6 @@ def create_order(request):
             phone     =shipping['phone'].strip(),
             address   =shipping['address'].strip(),
             city      =shipping['city'].strip(),
-            state     =shipping['state'].strip(),
             zip_code  =shipping['zip'].strip(),
             country   =shipping['country'].strip(),
         )

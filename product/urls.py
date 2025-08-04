@@ -12,8 +12,12 @@ urlpatterns = [
     path('api/autocomplete/', views.product_autocomplete, name='product-autocomplete'),
     path('api/products/suggestions/', views.product_suggestions, name='product_suggestions'),
     path('', views.product_list, name='product_list'),
-
-
+    path('<slug:slug>/review/', views.show_review_form, name='review_form'),
+    path('', views.product_list, name='product_list'),
+    path('<slug:slug>/', views.product_detail, name='product_detail'),  # ← keep this at the end
+    path('api/autocomplete/', views.product_autocomplete, name='product-autocomplete'),
+    path('api/products/suggestions/', views.product_suggestions, name='product_suggestions'),
+    path('api/product-videos/', views.product_video_list, name='product_video_list'),
     path('<slug:slug>/', views.product_detail, name='product_detail'),  # ← keep this at the end
 
     ]

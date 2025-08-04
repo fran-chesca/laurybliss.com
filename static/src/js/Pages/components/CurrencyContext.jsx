@@ -32,9 +32,20 @@ export const currencies = [
 ];
 
 export const CurrencyProvider = ({ children }) => {
-    const defaultCurrency = currencies.find(c => c.code === 'XAF');
-    const [selectedCurrency, setSelectedCurrency] = useState(defaultCurrency);
+    // Load saved currency from localStorage or default to XAF
+    const [selectedCurrency, setSelectedCurrency] = useState(() => {
+        const savedCurrency = localStorage.getItem('selectedCurrency');
+        return savedCurrency
+            ? JSON.parse(savedCurrency)
+            : currencies.find(c => c.code === 'XAF');
+    });
+
     const [exchangeRates, setExchangeRates] = useState({ XAF: 1 });
+
+    // Persist selected currency to localStorage when it changes
+    useEffect(() => {
+        localStorage.setItem('selectedCurrency', JSON.stringify(selectedCurrency));
+    }, [selectedCurrency]);
 
     // Fetch exchange rates on mount and periodically refresh
     useEffect(() => {

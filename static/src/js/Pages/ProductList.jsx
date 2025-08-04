@@ -1,5 +1,4 @@
- // src/Pages/ProductList.jsx
-
+// src/Pages/ProductList.jsx
 import React, { useState, useMemo, useEffect } from 'react';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import ShopToolbar from './components/ShopToolbar.jsx';
@@ -10,7 +9,9 @@ import { useCart } from './components/CartContext.jsx';
 import { currencies, useCurrency } from './components/CurrencyContext.jsx';
 import ShopSidebar from './components/ShopSidebar.jsx';
 import Filter from './components/Filter.jsx';
- import {useFilter} from "./components/FilterContext.jsx";
+import { useFilter } from "./components/FilterContext.jsx";
+import { FiHeart, FiShare2 } from 'react-icons/fi';
+import {FaFacebook, FaWhatsapp} from 'react-icons/fa';
 
 export default function ProductList({ setIsCartOpen, isCartOpen }) {
     const { products, activeCategories = [], categories = {} } = usePage().props;
@@ -27,13 +28,14 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
         }
     }, [activeCategories, setFilters]);
 
-
     // 1) Filtering & sorting
     const filteredProducts = useMemo(() => {
         let result = [...products];
 
         if (filters.categories.length) {
-            result = result.filter(p => filters.categories.includes(p.category.name));
+            result = result.filter(
+                p => p.category && filters.categories.includes(p.category.name)
+            );
         }
 
         result = result.filter(
@@ -49,32 +51,24 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                 return [...result].sort((a, b) => a.title.localeCompare(b.title));
             case 'za':
                 return [...result].sort((a, b) => b.title.localeCompare(a.title));
-
             case 'best-selling':
-                // Assuming "best selling" is based on is_best boolean
                 return [...result].sort((a, b) => (b.is_best === true) - (a.is_best === true));
-
             case 'date-new-to-old':
                 return [...result].sort((a, b) => {
                     const dateA = new Date(a.created_at);
                     const dateB = new Date(b.created_at);
                     return isNaN(dateB) || isNaN(dateA) ? 0 : dateB - dateA;
                 });
-
             case 'date-old-to-new':
                 return [...result].sort((a, b) => {
                     const dateA = new Date(a.created_at);
                     const dateB = new Date(b.created_at);
                     return isNaN(dateA) || isNaN(dateB) ? 0 : dateA - dateB;
                 });
-
             default:
                 return result;
         }
-
     }, [products, filters, sortOption]);
-
-
 
     // 2) Handlers
     const handleSortChange = e => setSortOption(e.target.value);
@@ -93,8 +87,6 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
             categories: filters.categories.filter(c => c !== cat),
         });
     };
-
-
     const handleClearAll = () => handleFilterChange({ categories: [], priceRange: [0, Infinity] });
 
     // 3) Toolbar & sidebar visibility
@@ -109,6 +101,11 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
     // 4) Cart logic
     const { cart, setCart } = useCart();
     const handleAddToCart = (product) => {
+        if (!product.is_in_stock || product.stock_quantity <= 0) {
+            toast.error('This product is out of stock');
+            return;
+        }
+
         setCart(prev => {
             const total = prev.reduce((sum, x) => sum + x.quantity, 0);
             if (total >= 10) {
@@ -118,6 +115,11 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
 
             const found = prev.find(x => x.id === product.id);
             if (found) {
+                // Check stock availability
+                if (found.quantity >= product.stock_quantity) {
+                    toast.error(`Only ${product.stock_quantity} available in stock`);
+                    return prev;
+                }
                 return prev.map(x =>
                     x.id === product.id ? { ...x, quantity: x.quantity + 1 } : x
                 );
@@ -130,7 +132,7 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                     image_url: product.images[0] || '',
                     quantity: 1,
                     size: '',
-                    category: product.category.name, // **Important!**
+                    category: product.category.name,
                     price: product.price,
                     original_price: product.original_price,
                 },
@@ -139,7 +141,6 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
 
         setIsCartOpen(true);
     };
-
 
     const handleRemoveFromCart = id => setCart(c => c.filter(x => x.id !== id));
 
@@ -157,14 +158,9 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
         localStorage.setItem('currency', selectedCurrency.code);
     }, [selectedCurrency]);
 
-
-
-
     return (
         <>
             <Head title="Products" />
-
-
             {/* Product Grid */}
             <div className="container mx-auto px-4 py-10 mt-[10rem]">
                 {(filters.categories || []).length > 0 && (
@@ -174,14 +170,13 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                                 <div
                                     key={cat}
                                     className="inline-flex items-center bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-lg hover:bg-purple-300 select-none"
-                                    style={{ zIndex: 50, position: 'relative' }} // temporary
+                                    style={{ zIndex: 20, position: 'relative' }}
                                 >
                                     <span>{cat}</span>
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             e.preventDefault();
-                                            console.log('Removing category:', cat);
                                             handleRemoveCategory(cat);
                                         }}
                                         className="ml-2 font-bold focus:outline-none cursor-pointer"
@@ -190,17 +185,15 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                                     >
                                         X
                                     </button>
-
                                 </div>
                             ))}
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    console.log("Clear All clicked");
                                     handleClearAll();
                                 }}
                                 className="relative z-20 bg-gray-200 text-gray-800 text-sm px-3 py-1 rounded-lg cursor-pointer"
-                                style={{ zIndex: 50, position: 'relative' }}
+                                style={{ zIndex: 20, position: 'relative' }}
                             >
                                 Clear All
                             </button>
@@ -211,58 +204,95 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                 <div className={`grid grid-cols-1 ${layout} gap-6`}>
                     <AnimatePresence>
                         {filteredProducts.length > 0
-                            ? filteredProducts.map((p,i) => (
+                            ? filteredProducts.map((p, i) => (
                                 <motion.div
-                                    key={p.id}
+                                    key={`${p.type}-${p.id}`}
                                     initial={{ opacity: 0, y: 30 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.4, delay: i * 0.05 }}
                                 >
-                                    {/* Click any part of this card to add & open sidebar */}
-                                    <div
-                                        className="bg-white shadow rounded overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-                                    >
-                                        <Link
-                                            key={p.id}
-                                            href={`/products/${p.slug}/`}
-                                            className="block group relative overflow-hidden h-48 w-full"
-                                        >
-                                            <div className="relative w-full h-64 group">
+                                    {layout === "grid-cols-6" ? (
+                                        <Link href={`/products/${p.slug}`} className="block text-center group">
+                                            <div className="relative w-full aspect-square overflow-hidden">
                                                 <img
                                                     src={p.images[0]}
                                                     alt={p.title}
-                                                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-in-out group-hover:opacity-0"
+                                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                                 />
-                                                {p.images[1] && (
-                                                    <img
-                                                        src={p.images[1]}
-                                                        alt={`${p.title} hover`}
-                                                        className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
-                                                    />
-                                                )}
-                                                <div className="absolute top-1 left-1 flex flex-col items-start space-y-0.5 z-20 w-max">
-                                                    {p.is_new && (
-                                                        <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded inline-block">
-                                                            NEW
-                                                        </span>
-                                                    )}
-                                                    {p.is_best && (
-                                                        <span className="bg-black text-white text-xs px-2 py-1 rounded inline-block">
-                                                            BEST
-                                                        </span>
-                                                    )}
-                                                    {p.save_amount != null && (
-                                                        <span className="bg-red-600 text-white text-xs px-2 py-1 rounded inline-block">
-                                                            SAVE FCFA{p.save_amount}
-                                                        </span>
-                                                    )}
-                                                </div>
-
                                             </div>
+                                            <h4 className="mt-2 text-sm font-medium text-gray-800 group-hover:text-black line-clamp-2">
+                                                {p.title}
+                                            </h4>
                                         </Link>
+                                    ) : (
+                                        <div className="bg-white shadow rounded overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+                                            <Link href={`/products/${p.slug}`}>
+                                                <div className="relative w-full h-64 group">
+                                                    {/* Icons, hidden until hover */}
+                                                    <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                                        <button
+                                                            onClick={e => { e.preventDefault(); /* wishlist logic */ }}
+                                                            className="p-1 bg-white rounded-full shadow hover:bg-red-50"
+                                                        >
+                                                            <FiHeart className="text-yellow-600 w-5 h-5" />
+                                                        </button>
 
-                                        {/* Details */}
-                                        {layout !== "grid-cols-6" && (
+                                                        {/* Share button container */}
+                                                        <div className="relative group/share">
+                                                            {/* Share button */}
+                                                            <button
+                                                                onClick={e => { e.preventDefault(); /* share logic */ }}
+                                                                className="p-1 bg-white rounded-full shadow hover:bg-gray-50"
+                                                            >
+                                                                <FiShare2 className="text-green-600 w-5 h-5" />
+                                                            </button>
+
+                                                            {/* Share options – shown only when the share button is hovered */}
+                                                            <div className="absolute top-full right-0 mt-2 flex flex-col space-y-2 opacity-0 group-hover/share:opacity-100 transition-opacity">
+                                                                {/* …inside your map, replacing only the two onClick handlers… */}
+                                                                <button
+                                                                    onClick={e => {
+                                                                        e.preventDefault();
+                                                                        const url = `${window.location.origin}/products/${p.slug}`;
+                                                                        const text = `${p.title}\nPrice: ${convertAmount(p.price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
+                                                                        window.open(
+                                                                            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+                                                                            '_blank'
+                                                                        );
+                                                                    }}
+                                                                    className="p-1 bg-blue-600 text-white rounded-full shadow hover:bg-blue-700"
+                                                                >
+                                                                    <FaFacebook className="w-4 h-4" />
+                                                                </button>
+                                                                <button
+                                                                    onClick={e => {
+                                                                        e.preventDefault();
+                                                                        const url = `${window.location.origin}/products/${p.slug}`;
+                                                                        const text = `${p.title}\nPrice: ${convertAmount(p.price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
+                                                                        window.open(
+                                                                            `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`,
+                                                                            '_blank'
+                                                                        );
+                                                                    }}
+                                                                    className="p-1 bg-green-500 text-white rounded-full shadow hover:bg-green-600"
+                                                                >
+                                                                    <FaWhatsapp className="w-4 h-4" />
+                                                                </button>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* The product image */}
+                                                    <img
+                                                        src={p.images[0]}
+                                                        alt={p.title}
+                                                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                    />
+                                                </div>
+                                            </Link>
+
+
                                             <div className="p-4">
                                                 <Link
                                                     href={`/products/${p.slug}`}
@@ -270,13 +300,17 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                                                 >
                                                     <h4 className="text-lg font-semibold">{p.title}</h4>
                                                 </Link>
-                                                <p className="text-sm text-gray-600">{p.category.name}</p>
+                                                {p.type !== 'group' && (
+                                                    <p className="text-sm text-gray-600">
+                                                        {p.category ? p.category.name : 'Uncategorized'}
+                                                    </p>
+                                                )}
                                                 <div className="flex items-center text-sm text-gray-600 mb-2">
                                                     {[...Array(5)].map((_, idx) => (
                                                         <span
                                                             key={idx}
                                                             className={
-                                                                idx < Math.round(p.reviews_count / 5)
+                                                                idx < Math.round(p.reviews_count)
                                                                     ? 'text-green-900 mr-1'
                                                                     : 'text-gray-300 mr-1'
                                                             }
@@ -285,39 +319,53 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                                                     <span>{p.reviews_count} Reviews</span>
                                                 </div>
                                                 <div className="flex items-baseline justify-center mb-4">
-                                                    <span className="text-xl font-bold text-red-500">
-                                                      {selectedCurrency.symbol}
-                                                        {convertAmount(p.price).toFixed(2)}
-                                                    </span>
+          <span className="text-xl font-bold text-yellow-500">
+            {convertAmount(p.price).toFixed(2)}
+              <span className="ml-1">
+              {selectedCurrency.symbol}
+            </span>
+          </span>
                                                     {p.original_price && (
                                                         <span className="ml-2 text-gray-400 line-through">
-                                                              {selectedCurrency.symbol}
-                                                            {convertAmount(p.original_price).toFixed(2)}
-                                                        </span>
+              {convertAmount(p.original_price).toFixed(2)}
+                                                            <span className="ml-1">
+                {selectedCurrency.symbol}
+              </span>
+            </span>
                                                     )}
                                                 </div>
-                                                <div className="flex items-center justify-between mt-2">
+                                                {['group', 'single', 'grouped'].includes(p.type) && (
                                                     <button
                                                         onClick={() => handleAddToCart(p)}
-                                                        className="w-full py-2 border border-gray-300 group relative overflow-hidden"
+                                                        disabled={!p.is_in_stock || p.stock_quantity <= 0}
+                                                        className={`w-full py-2 border border-gray-300 group relative overflow-hidden ${
+                                                            !p.is_in_stock || p.stock_quantity <= 0
+                                                                ? 'bg-gray-200 cursor-not-allowed'
+                                                                : 'hover:shadow-lg'
+                                                        }`}
                                                     >
-                            <span className="relative z-10 group-hover:text-white font-semibold">
-                              Add to Cart
-                            </span>
-                                                        <span className="absolute inset-0 bg-black scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-300"></span>
+            <span className={`relative z-10 ${
+                !p.is_in_stock || p.stock_quantity <= 0
+                    ? 'text-gray-500'
+                    : 'group-hover:text-white font-semibold'
+            }`}>
+              {!p.is_in_stock || p.stock_quantity <= 0 ? 'Out of Stock' : 'Add to Cart'}
+            </span>
+                                                        {(!p.is_in_stock || p.stock_quantity <= 0) ? null : (
+                                                            <span className="absolute inset-0 bg-green-700 scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-300"></span>
+                                                        )}
                                                     </button>
-                                                </div>
+                                                )}
                                             </div>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
                                 </motion.div>
+
                             ))
                             : (
-                                <motion.p
-                                    className="col-span-full text-center text-gray-500 py-10"
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                >
+                                <motion.p className="col-span-full text-center text-gray-500 py-10"
+                                          initial={{ opacity: 0, y: 10 }}
+                                          animate={{ opacity: 1, y: 0 }}>
                                     No products found.
                                 </motion.p>
                             )}

@@ -18,6 +18,5 @@ urlpatterns = [
     path('dashboard/settings/notifications/', views.settings_notifications, name='settings_notifications'),
     path('dashboard/settings/privacy/', views.settings_privacy, name='settings_privacy'),
     path('dashboard/settings/security/', views.settings_security, name='settings_security'),
-
     # … your other routes
 ]
