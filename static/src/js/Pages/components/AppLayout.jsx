@@ -88,6 +88,10 @@ export default function AppLayout({ children }) {
 
 
 
+        /^\/reviews\/\d+\/update\/$/,  // matches /reviews/<review_id>/update/
+        /^\/reviews\/\d+\/delete\/$/,  // matches /reviews/<review_id>/delete/
+        /^\/[^/]+\/review\/$/,         // matches /<slug>/review/
+        /^\/products\/[^/]+\/review$/  // keeps your existing product review pattern
     ];
 
 

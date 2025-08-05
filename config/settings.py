@@ -104,7 +104,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'storedatabase',
+        'NAME': 'storedatabases',
         'USER': 'root',
         'PASSWORD': '',
         'HOST': 'localhost',

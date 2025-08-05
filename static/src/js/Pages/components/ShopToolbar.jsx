@@ -60,12 +60,12 @@ export default function ShopToolbar({
                 <>
                     {/* Backdrop */}
                     <div
-                        className="fixed inset-0 bg-black/75 bg-opacity-50"
+                        className="fixed inset-0 bg-black/25 bg-opacity-50"
                         onClick={() => setIsFilterOpen(false)}
                     />
 
                     {/* Sidebar */}
-                    <div className="fixed right-0 top-0 h-full w-80 bg-white shadow-lg z-30 p-6 overflow-y-auto">
+                    <div className="fixed right-0 top-0 h-full w-80 bg-white shadow-lg z-10 p-6 overflow-y-auto">
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-lg font-semibold text-gray-700">Filter</h2>
                             <button onClick={() => setIsFilterOpen(false)} className="text-gray-500 hover:text-red-600 cursor-pointer">

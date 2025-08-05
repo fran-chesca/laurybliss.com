@@ -4,9 +4,17 @@ import React, { useEffect, useState } from 'react';
 import { useCart } from "./components/CartContext.jsx";
 import { useCurrency } from './components/CurrencyContext.jsx';
 import { Link } from "@inertiajs/react";
+import SuccessModal from "./components/SuccessModal.jsx";
 
 const CheckoutSection = () => {
-    const { cart, setCart, calculateSubtotal, discountCode, setDiscountCode, clearCart } = useCart();
+    const { cart, setCart, calculateSubtotal, discountCode, setDiscountCode, clearCart } = useCart(() => {
+        const savedCart = localStorage.getItem('cart');
+        return savedCart ? JSON.parse(savedCart) : [];
+    });
+    useEffect(() => {
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }, [cart]);
+
     const [isTaxesExpanded, setIsTaxesExpanded] = useState(false);
     const [isAttentionExpanded, setIsAttentionExpanded] = useState(false);
 
@@ -25,7 +33,6 @@ const CheckoutSection = () => {
                 phone: '',
                 address: '',
                 city: '',
-                state: '',
                 zip: '',
                 country: '',
             };
@@ -66,13 +73,12 @@ const CheckoutSection = () => {
             'phone',
             'address',
             'city',
-            'state',
             'zip',
             'country',
         ];
         for (let field of required) {
             if (!shippingInfo[field]?.trim()) {
-                setOrderError(`“${field.replace('_', ' ')}” is required.`);
+                setOrderError(`"${field.replace('_', ' ')}" is required.`);
                 return;
             }
         }
@@ -113,6 +119,19 @@ const CheckoutSection = () => {
             if (data.success) {
                 setOrderSuccess(true);
                 clearCart();
+                // Clear shipping info
+                setShippingInfo({
+                    first_name: '',
+                    last_name: '',
+                    email: '',
+                    phone: '',
+                    address: '',
+                    city: '',
+                    zip: '',
+                    country: '',
+                });
+                // Also clear discount code if needed
+                setDiscountCode('');
             } else {
                 throw new Error("Server did not return success.");
             }
@@ -123,17 +142,175 @@ const CheckoutSection = () => {
         }
     };
 
+
+    useEffect(() => {
+        if (orderSuccess) {
+            const timeout = setTimeout(() => {
+                setOrderSuccess(false);
+            }, 5000); // Auto-dismiss modal after 3 seconds
+            return () => clearTimeout(timeout);
+        }
+    }, [orderSuccess]);
+
+    const [showCartPage, setShowCartPage] = useState(false);
+    const {
+        calculateAmountRemainingForFreeShipping,
+        freeShippingThreshold
+    } = useCart();
+
+    const subtotal = calculateSubtotal();
+
+    const handleIncrementQuantity = (productId) =>
+        setCart(prev => {
+            const totalQuantity = prev.reduce((sum, item) => sum + item.quantity, 0);
+            if (totalQuantity >= 10) return prev;
+            return prev.map(item =>
+                item.id === productId
+                    ? { ...item, quantity: item.quantity + 1 }
+                    : item
+            );
+        });
+
+    const handleDecrementQuantity = (productId) =>
+        setCart(prev => prev.map(item =>
+            item.id === productId && item.quantity > 1
+                ? { ...item, quantity: item.quantity - 1 }
+                : item
+        ));
+
+    const totalQuantity = calculateTotalItems();
+    const isLimitReached = totalQuantity >= 10;
+
+    if (showCartPage) {
+        return (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                {/* Header with back button */}
+                <div className="w-full flex items-center justify-between pb-2">
+                    <div className="text-2xl sm:text-2xl md:text-4xl font-bold flex-1 text-center">
+                        <h1>Cart</h1>
+                    </div>
+                    <div className="w-8"></div> {/* Spacer for alignment */}
+                </div>
+
+                {/* Cart Content */}
+                <div className="mt-8">
+                    {cart.length === 0 ? (
+                        <div className="text-center py-10">
+                            <p className="text-lg">Your cart is empty</p>
+                            <button
+                                onClick={() => setShowCartPage(false)}
+                                className="mt-4 bg-black text-white px-6 py-2 rounded-lg"
+                            >
+                                Continue Shopping
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="bg-yellow-50 p-4 mb-6 rounded-lg">
+                                <h3 className="text-md font-bold text-center">
+                                    {subtotal < freeShippingThreshold ? (
+                                        <>YOU ARE {convertAmount(calculateAmountRemainingForFreeShipping()).toFixed(2)} {selectedCurrency.symbol} AWAY FROM FREE SHIPPING!</>
+                                    ) : (
+                                        <>CONGRATS! YOU HAVE UNLOCKED FREE SHIPPING!</>
+                                    )}
+                                </h3>
+                            </div>
+
+                            {/* Table Headers */}
+                            <div className="grid grid-cols-12 gap-4 border-b border-gray-300 pb-2 mb-4 font-bold">
+                                <div className="col-span-6">Product</div>
+                                <div className="col-span-3 text-center">Quantity</div>
+                                <div className="col-span-3 text-right">Total</div>
+                            </div>
+
+                            {/* Cart Items */}
+                            {cart.map(item => (
+                                <div key={item.id} className="grid grid-cols-12 gap-4 items-center py-4 border-b border-gray-300">
+                                    {/* Product */}
+                                    <div className="col-span-6 flex items-center">
+                                        <img
+                                            src={item.image_url || item.image}
+                                            alt={item.title}
+                                            className="w-16 h-16 object-cover rounded mr-4"
+                                        />
+                                        <div>
+                                            <p className="font-medium">{item.title}</p>
+                                            <p className="font-bold">
+                                                {convertAmount(item.price).toFixed(2)} {selectedCurrency.symbol}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Quantity */}
+                                    <div className="col-span-3 flex items-center justify-center">
+                                        <div className="flex items-center">
+                                            <button
+                                                className="border border-gray-300 px-2 py-1"
+                                                onClick={() => handleDecrementQuantity(item.id)}
+                                            >-</button>
+                                            <span className="px-2 py-1 mx-2">{item.quantity}</span>
+                                            <button
+                                                className="border border-gray-300 px-2 py-1"
+                                                onClick={() => handleIncrementQuantity(item.id)}
+                                                disabled={isLimitReached}
+                                            >+</button>
+                                        </div>
+                                        <button
+                                            className="text-red-500 hover:text-red-700 ml-2 -mr-10"
+                                            onClick={() => setCart(prev => prev.filter(i => i.id !== item.id))}
+                                        >
+                                            <i className="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    {/* Total */}
+                                    <div className="col-span-3 text-right font-bold">
+                                        {(item.price * item.quantity).toFixed(2)} {selectedCurrency.symbol}
+                                    </div>
+                                </div>
+                            ))}
+
+                            {/* Grand Total */}
+                            <div className="flex justify-between text-lg font-bold mt-8 pt-4">
+                                <span>Total</span>
+                                <span>{calculateSubtotal().toFixed(2)} {selectedCurrency.symbol}</span>
+                            </div>
+
+                            <button
+                                onClick={() => setShowCartPage(false)}
+                                className="mx-auto w-1/2 sm:w-1/3 bg-black text-white py-3 rounded-lg font-bold mt-10 block"
+                            >
+                                Continue to Checkout
+                            </button>
+                        </>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             {/* DEVSHOP Title */}
             <div className="w-full flex items-center justify-between border-b border-gray-200 pb-4">
-                <div className="text-4xl sm:text-4xl md:text-6xl font-bold flex-1">
-                    <Link href="/" className="text-sky-500 px-5">DevShop</Link>
+                <div className="text-4xl sm:text-4xl md:text-6xl font-bold flex-1 ml-10">
+                    <a href="/" className="block">
+                        <img
+                            src="/static/images/Fichier 11-8.png"
+                            alt="LAURYBLISS Logo"
+                            className="h-15 w-auto"
+                        />
+                    </a>
                 </div>
-                <button className="text-gray-700 hover:text-black text-2xl sm:text-3xl mr-6 sm:mr-10 md:mr-16">
+                <button
+                    onClick={() => setShowCartPage(true)}
+                    className="text-gray-700 hover:text-black text-2xl sm:text-3xl mr-6 sm:mr-10 md:mr-16"
+                >
                     <i className="fas fa-shopping-bag"></i>
                 </button>
             </div>
+
 
             {/* Flex container for left + right sections */}
             <div className="flex flex-col lg:flex-row gap-10 lg:ml-10">
@@ -181,7 +358,7 @@ const CheckoutSection = () => {
                                     onChange={(e) => handleShippingChange('phone', e.target.value)}
                                     className="w-full p-3 pr-12 border border-gray-300 rounded-lg"
                                 />
-                                <div className="absolute inset-y-0 right-3 flex items-center group">
+                                <div className="absolute inset-y-0 right-8 flex items-center group">
                                     <svg
                                         className="w-5 h-5 text-gray-400 cursor-pointer"
                                         fill="none"
@@ -197,7 +374,7 @@ const CheckoutSection = () => {
                                     </svg>
                                     <div className="absolute hidden group-hover:block w-[8rem] p-2 bg-gray-800 text-white text-xs text-center rounded-lg shadow-lg bottom-full right-[-2rem] z-10">
                                         In case we need to contact you about your order
-                                        <div className="absolute bottom-0 right-1 w-2 h-2 bg-gray-800 rotate-45 transform translate-y-1/2"></div>
+                                        <div className="absolute bottom-0 right-10 w-2 h-2 bg-gray-800 rotate-45 transform translate-y-1/2"></div>
                                     </div>
                                 </div>
                             </div>
@@ -220,23 +397,7 @@ const CheckoutSection = () => {
                                     onChange={(e) => handleShippingChange('city', e.target.value)}
                                     className="w-full p-3 border border-gray-300 rounded-lg"
                                 />
-                                <select
-                                    className="w-full p-3 border border-gray-300 rounded-lg text-gray-500"
-                                    value={shippingInfo.state}
-                                    onChange={(e) => handleShippingChange('state', e.target.value)}
-                                >
-                                    <option value="" disabled>State</option>
-                                    <option>Baffoussam</option>
-                                    <option>Bamenda</option>
-                                    <option>British Columbia</option>
-                                    <option>California</option>
-                                    <option>Douala</option>
-                                    <option>Florida</option>
-                                    <option>New York</option>
-                                    <option>Ontario</option>
-                                    <option>Quebec</option>
-                                    <option>Yaounde</option>
-                                </select>
+
                                 <input
                                     type="text"
                                     placeholder="Zip/Postal code"
@@ -345,7 +506,7 @@ const CheckoutSection = () => {
                                 </div>
                                 <div className="w-1/5 text-right">
                                     <p className="font-bold">
-                                        {selectedCurrency.symbol} {convertAmount(item.price).toFixed(2)}
+                                        {convertAmount(item.price).toFixed(2)} {selectedCurrency.symbol}
                                     </p>
                                 </div>
                             </div>
@@ -378,36 +539,16 @@ const CheckoutSection = () => {
 
                         <div className="mb-6">
                             <div className="flex justify-between items-center mb-2">
-                <span>
-                  Subtotal<span className="mx-1">·</span>{calculateTotalItems()} items
-                </span>
-                                <span>{selectedCurrency.symbol} {converted.toFixed(2)}</span>
-                            </div>
-                            <div className="flex justify-between items-center mb-2">
-                <span className="inline-flex items-center space-x-1">
-                  <span>Shipping</span>
-                  <svg
-                      className="w-4 h-4 text-gray-400 cursor-pointer"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                  >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M8.22 9.22a4 4 0 117.56 2.12c-.43.68-1.11 1.11-1.56 1.47-.57.45-.97.88-1 1.54v.25m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                    />
-                  </svg>
-                </span>
-                                <span>Enter shipping address</span>
+                                <span>
+                                  Subtotal<span className="mx-1">·</span>{calculateTotalItems()} items
+                                </span>
+                                <span> {converted.toFixed(2)} {selectedCurrency.symbol}</span>
                             </div>
                             <div className="flex justify-between items-center pt-4 border-t border-gray-200">
                                 <span>Total</span>
                                 <span>
-                  <span className='text-sm text-gray-600 mr-2'>{selectedCurrency.code}</span>
-                                    {selectedCurrency.symbol} {converted.toFixed(2)}
-                </span>
+                                     {converted.toFixed(2)} {selectedCurrency.symbol}
+                                 </span>
                             </div>
                         </div>
                     </div>
@@ -426,10 +567,10 @@ const CheckoutSection = () => {
                         {orderError && (
                             <p className="mt-2 text-red-600 text-sm">{orderError}</p>
                         )}
-                        {orderSuccess && (
-                            <p className="mt-2 text-green-600 text-sm">Order placed successfully!</p>
-                        )}
                     </div>
+
+                    {/* Show modal here */}
+                    {orderSuccess && <SuccessModal message="Order placed successfully!" />}
                 </div>
             </div>
         </div>

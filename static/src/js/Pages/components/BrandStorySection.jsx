@@ -20,7 +20,7 @@ const BrandStorySection = () => {
                             DISCOVER OUR STORY
                         </p>
                         <h2 className="text-2xl md:text-4xl font-bold text-black mb-6 text-center md:text-left">
-                            DEVSHOP'S ORIGINAL
+                            LAURYBLISS ORIGINAL
                         </h2>
 
                         <p className="text-lg text-gray-700 mb-8">
@@ -30,7 +30,7 @@ const BrandStorySection = () => {
                         </p>
                         <a
                             href="/about"
-                            className="text-lg font-bold text-black hover:text-sky-600 border-b-2 border-black hover:border-sky-600 pb-1"
+                            className="text-lg font-bold text-black hover:text-green-600 border-b-2 border-black hover:border-green-600 pb-1"
                         >
                             LEARN MORE
                         </a>

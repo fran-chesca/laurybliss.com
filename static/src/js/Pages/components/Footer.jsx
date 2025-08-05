@@ -7,7 +7,7 @@ const Footer = () => {
                 <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                     {/* Newsletter Section */}
                     <div>
-                        <h3 className="text-lg font-bold mb-4">Stay In Touch With DEVSHOP♥</h3>
+                        <h3 className="text-lg font-bold mb-4">Stay In Touch With LAURYBLISS♥</h3>
                         <p className="text-gray-600 mb-5">
                             Stay in the loop and be the first to get exclusive discounts, new product updates, and more—let's be besties!
                         </p>
@@ -59,7 +59,7 @@ const Footer = () => {
 
                     {/* Company Info */}
                     <div>
-                        <h3 className="text-lg font-bold mb-4">DEVSHOP INC.</h3>
+                        <h3 className="text-lg font-bold mb-4">LAURYBLISS INC.</h3>
                         <p className="text-gray-600 mb-5">
                             222 Pacific Coast Hwy, #10-145, El Segundo, CA 90245, United States
                         </p>
@@ -85,7 +85,7 @@ const Footer = () => {
 
                 {/* Copyright */}
                 <div className="mt-10 text-gray-600 text-sm">
-                    © 2025 - Devshop CAMEROON Powered by Developers
+                    © 2025 - Laurybliss CAMEROON Powered by Developers
                 </div>
             </div>
         </footer>

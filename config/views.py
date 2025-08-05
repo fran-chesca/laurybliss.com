@@ -9,35 +9,60 @@ from django.core.paginator import Paginator
 
 from django.views.decorators.http import require_POST
 from django.db.models.functions import TruncMonth, TruncDate
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum,Prefetch,Q
 
 from product.models import Product, Category, Review
 from transactions.models import Transaction
 from users.models import User
-
+from django.utils import timezone
+from django.views import View
+from django.http import JsonResponse
+from datetime import timedelta
+from collections import defaultdict
 from django.shortcuts import redirect
 
 
 
-def home(request):
-    """
-    Renders the homepage with highlighted products, categorized products,
-    and a global relatedProducts list based on a dynamic reference product.
-    """
 
+
+
+
+def home(request):
     def serialize(prod):
         img_url = prod.images.first().image.url if prod.images.exists() else ''
         return {
-            'id':    prod.id,
+            'id': prod.id,
             'title': prod.title,
-            'slug':  prod.slug,
+            'slug': prod.slug,
             'price': float(prod.price),
             'image': img_url,
         }
 
-    # 1) Highlighted Products
+    # 1. Annotate and filter first
+    best_products_qs = (
+        Product.objects
+        .annotate(order_count=Count('transactions'))
+        .filter(order_count__gt=0)
+        .order_by('-order_count')
+    )
+
+    # 2. Get top 10 best-selling products
+    top_10_best_products = best_products_qs[:10]
+
+    # 3. Get max order count (only from the filtered list)
+    max_orders = top_10_best_products[0].order_count if top_10_best_products else 0
+
+    # 4. Get the IDs of products that match max_orders
+    best_ids = best_products_qs.filter(order_count=max_orders).values_list('id', flat=True)
+
+
+# 2) Define what's "new"
+    new_threshold = timezone.now() - timedelta(days=30)
+
+    # 3) Highlighted Products
     highlighted_qs = (
         Product.objects
+        .filter(images__isnull=False)
         .distinct()
         .prefetch_related('images', 'reviews', 'category')
     )
@@ -47,84 +72,75 @@ def home(request):
 
     for p in highlighted_qs:
         urls = [img.image.url for img in p.images.all()]
+        is_new = p.created_at >= new_threshold if p.created_at else False
+        is_best = p.id in best_ids
+
         product_data = {
-            'id':             p.id,
-            'slug':           p.slug,
-            'title':          p.title,
-            'image1':         urls[0] if urls else '',
-            'image2':         urls[1] if len(urls) > 1 else (urls[0] if urls else ''),
-            'images':         urls,
-            'price':          float(p.price),
+            'id': p.id,
+            'slug': p.slug,
+            'title': p.title,
+            'image1': urls[0] if urls else '',
+            'image2': urls[1] if len(urls) > 1 else (urls[0] if urls else ''),
+            'images': urls,
+            'price': float(p.price),
             'original_price': float(p.original_price) if p.original_price else None,
             'reviews_count':  p.reviews.count(),
             'save_amount':    p.save_amount,
+ 
             'category': {
                 'name': p.category.name,
                 'parent': p.category.parent.name if p.category and p.category.parent else None,
             } if p.category else None
-
         }
         highlighted_products.append(product_data)
         all_flat_products.append(p)
 
-        # 2) Categorized Products
-    # Get the first 3 top-level (parent-less) categories
-    cats = Category.objects.filter(parent__isnull=True).order_by('id')[:3]
-    products_by_category = {}
 
-    for parent in cats:
-        subcats = Category.objects.filter(parent=parent)
-        cat_dict = {}
-        all_products_list = []
+    # 4) First 3 subcategories in the system
+    subcats = Category.objects.exclude(parent__isnull=True).order_by('id')[:3]
 
-        for subcat in subcats:
-            products = Product.objects.filter(category=subcat).prefetch_related('images', 'reviews', 'category')
+    products_by_category = {
+        'Subcategories': {}
+    }
 
-            product_list = []
-            for p in products:
-                urls = [img.image.url for img in p.images.all()]
-                product_data = {
-                    'id': p.id,
-                    'slug': p.slug,
-                    'title': p.title,
-                    'image_url': urls[0] if urls else '',
-                    'hover_image_url': urls[1] if len(urls) > 1 else (urls[0] if urls else ''),
-                    'images': urls,
-                    'price': float(p.price),
-                    'original_price': float(p.original_price) if p.original_price else None,
-                    'reviews_count': p.reviews.count(),
-                    'save_amount': p.save_amount,
-                    'category': {
-                        'name': p.category.name,
-                        'parent': p.category.parent.name if p.category and p.category.parent else None,
-                    } if p.category else None,
-                }
+    all_products_list = []
 
-                product_list.append(product_data)
-                all_products_list.append(p)
+    for subcat in subcats:
+        products = Product.objects.filter(category=subcat).prefetch_related('images', 'reviews', 'category')
 
-            # ✅ Always include subcategory, even if empty
-            if product_list:
-                cat_dict[subcat.name] = product_list
+        product_list = []
+        for p in products:
+            urls = [img.image.url for img in p.images.all()]
+            product_data = {
+                'id': p.id,
+                'slug': p.slug,
+                'title': p.title,
+                'image_url': urls[0] if urls else '',
+                'hover_image_url': urls[1] if len(urls) > 1 else (urls[0] if urls else ''),
+                'images': urls,
+                'price': float(p.price),
+                'original_price': float(p.original_price) if p.original_price else None,
+                'reviews_count': p.reviews.count(),
+                'save_amount': p.save_amount,
+                'category': {
+                    'name': p.category.name,
+                    'parent': p.category.parent.name if p.category and p.category.parent else None,
+                } if p.category else None,
+            }
+            product_list.append(product_data)
+            all_products_list.append(product_data)
 
-        # ✅ Include the special __all__ key for flat product access
-        cat_dict['__all__'] = [serialize(prod) for prod in all_products_list]
+        products_by_category['Subcategories'][subcat.name] = product_list
 
-        # ✅ Always include the parent category, even if subcategories are empty
-        products_by_category[parent.name] = cat_dict
+    products_by_category['Subcategories']['__all__'] = all_products_list
 
-        all_flat_products.extend(all_products_list)
-
-
-    # 3) Related Products (like product_detail)
+    # 5) Related Products
     qs = Product.objects.filter(images__isnull=False).distinct().prefetch_related('category__parent', 'images')
 
     related_products = []
-
     for p in qs:
         if not p.category:
             continue
-
         related_products.append({
             'id': p.id,
             'title': p.title,
@@ -139,11 +155,70 @@ def home(request):
             'image_url': p.images.first().image.url if p.images.exists() else '',
         })
 
+    # 6) All categories
+    all_categories = Category.objects.prefetch_related('children').all()
+
+    category_data = []
+    for cat in all_categories:
+        category_data.append({
+            'id': cat.id,
+            'name': cat.name,
+            'category_image': cat.category_image.url if cat.category_image else '',
+            'parent_id': cat.parent.id if cat.parent else None,
+        })
+
     return render(request, 'Home', {
         'highlightedProducts': highlighted_products,
         'productsByCategory': products_by_category,
-        'relatedProducts': related_products
+        'relatedProducts': related_products,
+        'categories': category_data,
     })
+
+
+class MegaMenuView(View):
+    def get(self, request):
+        try:
+
+            categories = Category.objects.filter(
+                parent__isnull=True
+            ).prefetch_related(
+                Prefetch('children', queryset=Category.objects.all())
+            )[:10]  # Limit for demo
+
+            products = Product.objects.filter(
+                category__isnull=False
+            ).select_related('category')[:12]
+
+            return JsonResponse({
+                'status': 'success',
+                'categories': [
+                    {
+                        'id': c.id,
+                        'name': c.name,
+                        'is_parent': True,
+                        'product_count': c.children.count(),
+                        'children': [
+                            {
+                                'id': child.id,
+                                'name': child.name,
+                                'is_parent': False,
+                                'product_count': child.product_set.count()
+                            }
+                            for child in c.children.all()
+                        ]
+                    }
+                    for c in categories
+                ],
+                'products_by_category': {
+                    # Group products by category name
+                }
+            })
+        except Exception as e:
+            return JsonResponse({
+                'status': 'error',
+                'message': str(e)
+            }, status=500)
+
 
 @require_POST
 def custom_logout(request):
@@ -173,7 +248,10 @@ class AccountPendingView(TemplateView):
         return ctx
 
 def about(request):
-    return render(request, 'BrandStory')
+    return render(request, 'About')
+
+def contact(request):
+    return render(request, 'Contact')
 
 def checkout(request):
     return render(request, 'CheckoutSection')

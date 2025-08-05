@@ -6,13 +6,13 @@ import { useCart } from './components/CartContext.jsx';
 import ShopSidebar from './components/ShopSidebar.jsx';
 import ProductTabs from './components/ProductTabs.jsx';
 import TestimonialCarousel from './components/TestimonialCarousel.jsx';
-import PromoSection from './components/PromoSection.jsx';
+import CategoryGrid from "./components/CategoryGrid.jsx";
 import BrandStorySection from './components/BrandStorySection.jsx';
 import { currencies, useCurrency } from "./components/CurrencyContext.jsx";
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
-import {FiChevronDown} from "react-icons/fi";
-import {FaCamera, FaSearch} from "react-icons/fa";
+import {FiChevronDown, FiHeart, FiShare2} from "react-icons/fi";
+import {FaCamera, FaFacebook, FaSearch, FaWhatsapp} from "react-icons/fa";
 
 function useResponsiveChunkSize() {
     const [chunkSize, setChunkSize] = useState(4);
@@ -34,7 +34,7 @@ function useResponsiveChunkSize() {
     return chunkSize;
 }
 
-export default function Home({ setIsCartOpen, isCartOpen }) {
+export default function Home({ setIsCartOpen, isCartOpen, categories }) {
     const { highlightedProducts = [], productsByCategory = {} } = usePage().props;
 
     const slides = [
@@ -262,13 +262,9 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                                 onKeyDown={handleKeyDown}
                             />
 
-                            <div className="px-3 border-r border-gray-300 cursor-pointer">
-                                <FaCamera className="text-gray-600" />
-                            </div>
-
                             <button
                                 onClick={handleSearch}
-                                className="bg-orange-500 text-white px-5 py-2 rounded-full flex items-center gap-2"
+                                className="bg-yellow-600 text-white px-5 py-2 rounded-full flex items-center gap-2"
                             >
                                 <FaSearch />
                                 Search
@@ -334,6 +330,186 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                     </Link>
                 </div>
 
+
+                <div className="relative">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                        {chunks[chunkIndex]?.map((p) => (
+                            <div
+                                key={p.id}
+                                className="bg-white rounded-lg shadow hover:shadow-lg overflow-hidden relative"
+                            >
+                                {/* Tags */}
+                                <div className="absolute top-1 left-1 flex flex-col items-start space-y-0.5 z-20 w-max">
+                                    {/* Updated NEW tag - now based on actual creation date */}
+                                    {p.is_new && (
+                                        <span className="bg-green-700 text-white text-xs px-2 py-1 rounded inline-block">
+                            NEW
+                        </span>
+                                    )}
+                                    {/* Keep other tags the same */}
+                                    {p.is_best && (
+                                        <span className="bg-black text-white text-xs px-2 py-1 rounded inline-block">
+                            BEST
+                        </span>
+                                    )}
+                                    {p.save_amount != null && (
+                                        <span className="bg-red-600 text-white text-xs px-2 py-1 rounded inline-block">
+                            SAVE {p.save_amount}{selectedCurrency.symbol}
+                        </span>
+                                    )}
+                                </div>
+
+
+                            {/* Images */}
+                                <Link
+                                    href={`/products/${p.slug}`}
+                                    className="block group relative overflow-hidden h-48 w-full"
+                                >
+                                    <div className="relative w-full h-64 group">
+                                        {/* Icons, hidden until hover */}
+                                        <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                            <button
+                                                onClick={e => { e.preventDefault(); /* wishlist logic */ }}
+                                                className="p-1 bg-white rounded-full shadow hover:bg-red-50"
+                                            >
+                                                <FiHeart className="text-yellow-600 w-5 h-5" />
+                                            </button>
+
+                                            {/* Share button container */}
+                                            <div className="relative group/share">
+                                                {/* Share button */}
+                                                <button
+                                                    onClick={e => { e.preventDefault(); /* share logic */ }}
+                                                    className="p-1 bg-white rounded-full shadow hover:bg-gray-50"
+                                                >
+                                                    <FiShare2 className="text-green-600 w-5 h-5" />
+                                                </button>
+
+                                                {/* Share options - shown when share button is hovered */}
+                                                <div className="absolute top-full right-0 mt-2 flex flex-col space-y-2 opacity-0 group-hover/share:opacity-100 transition-opacity">
+                                                    <button
+                                                        onClick={e => {
+                                                            e.preventDefault();
+                                                            const url = `${window.location.origin}/products/${p.slug}`;
+                                                            const text = `${p.title}\nPrice: ${convertAmount(p.price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
+                                                            window.open(
+                                                                `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+                                                                '_blank'
+                                                            );
+                                                        }}
+                                                        className="p-1 bg-blue-600 text-white rounded-full shadow hover:bg-blue-700"
+                                                    >
+                                                        <FaFacebook className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={e => {
+                                                            e.preventDefault();
+                                                            const url = `${window.location.origin}/products/${p.slug}`;
+                                                            const text = `${p.title}\nPrice: ${convertAmount(p.price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
+                                                            window.open(
+                                                                `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`,
+                                                                '_blank'
+                                                            );
+                                                        }}
+                                                        className="p-1 bg-green-500 text-white rounded-full shadow hover:bg-green-600"
+                                                    >
+                                                        <FaWhatsapp className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* The product image */}
+                                        <img
+                                            src={p.image1}
+                                            alt={p.title}
+                                            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out group-hover:opacity-0"
+                                        />
+                                        <img
+                                            src={p.image2}
+                                            alt={`${p.title} hover`}
+                                            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100"
+                                        />
+                                    </div>
+                                </Link>
+
+                            {/* Info */}
+                            <div className="p-4">
+                                <Link
+                                    href={`/products/${p.slug}`}
+                                    className="block text-xl font-semibold mb-2"
+                                >
+                                    {p.title}
+                                </Link>
+                                <p className="text-sm text-gray-600">
+                                    {p.category ? p.category.name : 'Uncategorized'}
+                                </p>
+                                <div className="flex items-center text-sm text-gray-600 mb-2">
+                                    {[...Array(5)].map((_, idx) => (
+                                        <span
+                                            key={idx}
+                                            className={
+                                                idx < Math.round(p.reviews_count)
+                                                    ? 'text-green-900 mr-1'
+                                                    : 'text-gray-300 mr-1'
+                                            }
+                                        >
+                                                      ★
+                                                    </span>
+                                    ))}
+                                    <span>{p.reviews_count} Reviews</span>
+                                </div>
+                                <div className="flex items-baseline justify-center mb-4">
+                                      <span className="text-xl font-bold text-yellow-500">
+                                          {convertAmount(p.price).toFixed(2)}
+                                          <span className="ml-1">{selectedCurrency.symbol}</span>
+                                      </span>
+                                    {p.original_price && (
+                                        <span className="ml-2 text-gray-400 line-through">
+                                            {convertAmount(p.original_price).toFixed(2)}
+                                            <span className="ml-1">{selectedCurrency.symbol}</span>
+                                        </span>
+                                    )}
+                                </div>
+
+                                {/* Add to Cart */}
+                                <button
+                                    aria-label="Add to cart"
+                                    className="w-full relative border border-gray-300 py-2 text-center uppercase font-bold overflow-hidden group add-to-cart-btn"
+                                    onClick={() => handleAddToCart(p)}
+                                >
+                                    <span className="relative z-10 transition-colors duration-300 group-hover:text-white">
+                                        Add to cart
+                                    </span>
+                                    <span className="absolute inset-0 bg-green-700 transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"></span>
+                                </button>
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+
+                    {/* Chunk Navigation */}
+                    {hovered && (
+                        <>
+                            {chunkIndex > 0 && (
+                                <button
+                                    onClick={prevChunk}
+                                    className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-10 rounded-full shadow-lg"
+                                >
+                                    <ChevronLeftIcon className="h-5 w-5" />
+                                </button>
+                            )}
+                            {chunkIndex < chunks.length - 1 && (
+                                <button
+                                    onClick={nextChunk}
+                                    className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-10 rounded-full shadow-lg"
+                                >
+                                    <ChevronRightIcon className="h-5 w-5" />
+                                </button>
+                            )}
+                        </>
+                    )}
+                </div>
             </section>
 
 
@@ -359,7 +535,7 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
             </section>
 
             <section className="mt-2 max-w-7xl mx-auto px-4">
-                <PromoSection productsByCategory={productsByCategory} />
+                <CategoryGrid categories={categories} />
             </section>
 
             <section className="mt-2 max-w-7xl mx-auto px-4 mb-20"><BrandStorySection /></section>

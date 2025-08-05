@@ -46,7 +46,7 @@ const CartSection = ({ onClose, setIsCartOpen, filteredProducts = [] }) => {
                         Add your favorite items to your cart.
                     </p>
                     <a href="/products">
-                        <button className="mt-4 bg-black text-white py-2 px-6 text-xl font-bold hover:bg-gray-800 w-full cursor-pointer">
+                        <button className="mt-4 bg-green-700 text-white py-2 px-6 text-xl font-bold hover:bg-green-700 w-full cursor-pointer">
                             Shop Now
                         </button>
                     </a>

@@ -28,4 +28,15 @@ module.exports = {
         require('@tailwindcss/forms'),
         require('@tailwindcss/typography'),
     ],
+    /* Add to your tailwind.config.js if needed */
+    animation: {
+        'fade-in-down': 'fadeInDown 0.5s ease-out both',
+    },
+    keyframes: {
+        fadeInDown: {
+            '0%': { opacity: 0, transform: 'translateY(-10px)' },
+            '100%': { opacity: 1, transform: 'translateY(0)' },
+        },
+    }
+
 };
