@@ -64,22 +64,14 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
     };
 
     const responsiveChunkSize = useResponsiveChunkSize();
-    const [chunkIndex, setChunkIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
 
-// ✅ Step 1: Filter for BEST products first
-    const bestSellers = highlightedProducts.filter((p) => p.is_best);
 
 // ✅ Step 2: Chunk AFTER filtering
-    const chunks = [];
-    for (let i = 0; i < bestSellers.length; i += responsiveChunkSize) {
-        chunks.push(bestSellers.slice(i, i + responsiveChunkSize));
-    }
+
 
 // ✅ Step 3: Reset index if chunks change
-    useEffect(() => {
-        if (chunkIndex >= chunks.length) setChunkIndex(0);
-    }, [responsiveChunkSize, highlightedProducts]);
+
 
 // Navigation handlers
     const nextChunk = () => {
@@ -342,125 +334,6 @@ export default function Home({ setIsCartOpen, isCartOpen }) {
                     </Link>
                 </div>
 
-                <div className="relative">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                        {chunks[chunkIndex]?.map((p) => (
-                            <div
-                                key={p.id}
-                                className="bg-white rounded-lg shadow hover:shadow-lg overflow-hidden relative"
-                            >
-                                {/* Tags */}
-                                <div className="absolute top-1 left-1 flex flex-col items-start space-y-0.5 z-20 w-max">
-                                    {p.is_new && (
-                                        <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded inline-block">
-                                          NEW
-                                        </span>
-                                    )}
-                                    {p.is_best && (
-                                        <span className="bg-black text-white text-xs px-2 py-1 rounded inline-block">
-                                          BEST
-                                        </span>
-                                    )}
-                                    {p.save_amount != null && (
-                                        <span className="bg-red-600 text-white text-xs px-2 py-1 rounded inline-block">
-                                          SAVE FCFA{p.save_amount}
-                                        </span>
-                                    )}
-                                </div>
-
-
-                            {/* Images */}
-                            <Link
-                                href={`/products/${p.slug}`}
-                                className="block group relative overflow-hidden h-48 w-full"
-                            >
-                                <img
-                                    src={p.image1}
-                                    alt={p.title}
-                                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out group-hover:opacity-0"
-                                />
-                                <img
-                                    src={p.image2}
-                                    alt={`${p.title} hover`}
-                                    className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100"
-                                />
-                            </Link>
-
-                            {/* Info */}
-                            <div className="p-4">
-                                <Link
-                                    href={`/products/${p.slug}`}
-                                    className="block text-xl font-semibold mb-2"
-                                >
-                                    {p.title}
-                                </Link>
-                                <p className="text-sm text-gray-600">{p.category.name}</p>
-                                <div className="flex items-center text-sm text-gray-600 mb-2">
-                                    {[...Array(5)].map((_, idx) => (
-                                        <span
-                                            key={idx}
-                                            className={
-                                                idx < Math.round(p.reviews_count / 5)
-                                                    ? 'text-green-900 mr-1'
-                                                    : 'text-gray-300 mr-1'
-                                            }
-                                        >
-                                                      ★
-                                                    </span>
-                                    ))}
-                                    <span>{p.reviews_count} Reviews</span>
-                                </div>
-                                <div className="flex items-baseline justify-center mb-4">
-                                      <span className="text-xl font-bold text-red-500">
-                                        {selectedCurrency.symbol}
-                                          {convertAmount(p.price).toFixed(2)}
-                                      </span>
-                                    {p.original_price && (
-                                        <span className="ml-2 text-gray-400 line-through">
-                                              {selectedCurrency.symbol}
-                                            {convertAmount(p.original_price).toFixed(2)}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {/* Add to Cart */}
-                                <button
-                                    aria-label="Add to cart"
-                                    className="w-full relative border py-2 text-center uppercase font-bold overflow-hidden group add-to-cart-btn"
-                                    onClick={() => handleAddToCart(p)}
-                                >
-                                    <span className="relative z-10 transition-colors duration-300 group-hover:text-white">
-                                        Add to cart
-                                    </span>
-                                    <span className="absolute inset-0 bg-black transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"></span>
-                                </button>
-                            </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Chunk Navigation */}
-                    {hovered && (
-                        <>
-                            {chunkIndex > 0 && (
-                                <button
-                                    onClick={prevChunk}
-                                    className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-10 rounded-full shadow-lg"
-                                >
-                                    <ChevronLeftIcon className="h-5 w-5" />
-                                </button>
-                            )}
-                            {chunkIndex < chunks.length - 1 && (
-                                <button
-                                    onClick={nextChunk}
-                                    className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-black text-white p-3 z-10 rounded-full shadow-lg"
-                                >
-                                    <ChevronRightIcon className="h-5 w-5" />
-                                </button>
-                            )}
-                        </>
-                    )}
-                </div>
             </section>
 
 
