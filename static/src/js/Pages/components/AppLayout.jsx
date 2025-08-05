@@ -31,6 +31,63 @@ export default function AppLayout({ children }) {
     // Patterns for routes where we want NO Navbar or Footer
     const hideLayoutPatterns = [
         /^\/checkout$/,
+        /^\/products\/\d+\/review$/,         // the “write a review” form
+        /^\/products\/\d+\/review\/thanks$/, // the confirmation page
+        /^\/products\/\d+\/review-updated$/, // <-- add this line for review-updated
+        /^\/admin\/dashboard$/,
+        /^\/admin\/products$/,
+        /^\/admin\/warehouse$/,
+        /^\/admin\/customers$/,
+        /^\/admin\/reports$/,
+        /^\/admin\/analytics$/,
+        /^\/admin\/transactions$/,
+        /^\/admin\/sales$/,
+        /^\/admin\/orders$/,
+        /^\/admin\/users$/,
+        /^\/admin\/users\/create$/,
+
+
+        /^\/admin\/settings$/,
+        //admin product/create
+        /^\/admin\/products\/create$/,
+        /^\/admin\/products\/\d+\/edit$/,
+        /^\/admin\/products\/\d+\/detail$/,
+        /^\/admin\/products\/images$/,
+        /^\/admin\/product-groups$/,
+        /^\/admin\/product-groups\/create$/,
+        /^\/admin\/product-groups\/\d+\/detail$/,
+
+        //accounts
+        /^\/accounts\/login$/,
+        /^\/accounts\/signup$/,
+        /^\/accounts\/profile$/,
+        /^\/accounts\/pending$/,
+        //admin/categories
+        /^\/admin\/categories$/,
+        /^\/admin\/categories\/\d+\/edit$/,
+        /^\/admin\/categories\/create$/,
+
+
+        //admin/reviews
+        /^\/admin\/reviews$/,
+        /^\/admin\/reviews\/\d+\/edit$/,
+        /^\/admin\/reviews\/create$/,
+        /^\/admin\/reviews\/\d+$/,
+
+        //admin/transactions
+        /^\/admin\/transactions$/,
+        /^\/admin\/transactions\/\d+\/edit$/,
+        //admin/transactions/5/
+        /^\/admin\/transactions\/\d+$/,
+
+
+
+
+
+
+
+
+
         /^\/reviews\/\d+\/update\/$/,  // matches /reviews/<review_id>/update/
         /^\/reviews\/\d+\/delete\/$/,  // matches /reviews/<review_id>/delete/
         /^\/[^/]+\/review\/$/,         // matches /<slug>/review/
