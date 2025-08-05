@@ -58,7 +58,6 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'corsheaders',
-    
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

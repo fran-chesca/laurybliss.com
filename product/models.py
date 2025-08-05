@@ -17,15 +17,11 @@ class Category(models.Model):
     )
     category_image = models.ImageField(upload_to='categories/', null=True, blank=True)
 
-    category_image = models.ImageField(upload_to='categories/', blank=True, null=True)
-
     class Meta:
         verbose_name_plural = "Categories"
 
     def __str__(self):
         return self.name
-    
-
 
 
 class ProductGroup(models.Model):
@@ -98,7 +94,7 @@ class Product(models.Model):
     ]
     type           = models.CharField(max_length=20, choices=GROUP_TYPE_CHOICES, default='single')
     group          = models.ForeignKey('ProductGroup', on_delete=models.CASCADE, null=True, blank=True, related_name='grouped_products')
-    seller         = models.ForeignKey('users.User', on_delete=models.CASCADE, null=True, blank=True), 
+    seller         = models.ForeignKey('users.User', on_delete=models.CASCADE)
     category       = models.ForeignKey(Category, on_delete=models.CASCADE, default=None, null=True, blank=True)
     title          = models.CharField(max_length=200)
     slug           = models.SlugField(max_length=200, unique=True, blank=True)
