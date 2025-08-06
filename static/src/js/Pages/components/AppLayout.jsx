@@ -31,6 +31,8 @@ export default function AppLayout({ children }) {
     // Patterns for routes where we want NO Navbar or Footer
     const hideLayoutPatterns = [
         /^\/checkout$/,
+        /^\/dashboard$/,
+
         /^\/products\/\d+\/review$/,         // the “write a review” form
         /^\/products\/\d+\/review\/thanks$/, // the confirmation page
         /^\/products\/\d+\/review-updated$/, // <-- add this line for review-updated
