@@ -125,7 +125,7 @@ def product_list(request):
         cat_info = item.get('category') or {}
         cat_name = cat_info.get('name') or 'Uncategorized'
 
-    products_by_category[cat_name].append(item)
+        products_by_category[cat_name].append(item)
 
     # 7) Build parent→children category map
     category_qs = Category.objects.select_related('parent')

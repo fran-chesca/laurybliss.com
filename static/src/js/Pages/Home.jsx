@@ -64,14 +64,22 @@ export default function Home({ setIsCartOpen, isCartOpen, categories }) {
     };
 
     const responsiveChunkSize = useResponsiveChunkSize();
+    const [chunkIndex, setChunkIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
 
+// ✅ Step 1: Filter for BEST products first
+    const bestSellers = highlightedProducts.filter((p) => p.is_best);
 
 // ✅ Step 2: Chunk AFTER filtering
-
+    const chunks = [];
+    for (let i = 0; i < bestSellers.length; i += responsiveChunkSize) {
+        chunks.push(bestSellers.slice(i, i + responsiveChunkSize));
+    }
 
 // ✅ Step 3: Reset index if chunks change
-
+    useEffect(() => {
+        if (chunkIndex >= chunks.length) setChunkIndex(0);
+    }, [responsiveChunkSize, highlightedProducts]);
 
 // Navigation handlers
     const nextChunk = () => {
@@ -329,7 +337,6 @@ export default function Home({ setIsCartOpen, isCartOpen, categories }) {
                         View All →
                     </Link>
                 </div>
-
 
                 <div className="relative">
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
