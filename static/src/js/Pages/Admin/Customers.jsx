@@ -12,8 +12,6 @@ export default function Customers({ customers }) {
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Username</th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Approved</th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
                     </tr>
                     </thead>
@@ -23,14 +21,7 @@ export default function Customers({ customers }) {
                             <td className="px-4 py-3 text-sm text-gray-700">{cust.id}</td>
                             <td className="px-4 py-3 text-sm text-gray-700 truncate">{cust.username}</td>
                             <td className="px-4 py-3 text-sm text-gray-700 truncate">{cust.email}</td>
-                            <td className="px-4 py-3 text-sm text-gray-700 capitalize">{cust.role}</td>
-                            <td className="px-4 py-3 text-sm">
-                                {cust.is_approved ? (
-                                    <span className="text-green-600 font-semibold">Yes</span>
-                                ) : (
-                                    <span className="text-red-600 font-semibold">No</span>
-                                )}
-                            </td>
+
                             <td className="px-4 py-3 text-sm text-gray-700">{cust.date_joined}</td>
                         </tr>
                     ))}

@@ -1,61 +1,55 @@
-import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
+// resources/js/Pages/Admin/Users/Create.jsx
+import React from 'react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
-import { Input } from '../../components/admin/Input.jsx';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../../components/admin/Select.jsx';
-import { Button } from '../../components/admin/Button.jsx';
-import { Label } from '../../components/admin/label.jsx'
+import { useForm, Link } from '@inertiajs/react';
 
+export default function CreateUser() {
+    const { data, setData, post, processing, errors } = useForm({
+        username: '',
+        email: '',
+        password: '',
+        password2: '',
+    });
 
-export default function UserCreate({ roles = [] }) {
-    const [form, setForm] = useState({
-        username: '', email: '', password: '',
-        role: roles[0]?.value, is_staff: false, is_approved: false,
-    })
-
-    const change = (k,v) => setForm(f => ({...f, [k]: v}))
-
-    const submit = e => {
-        e.preventDefault()
-        router.post('/admin/users/create/', form)
-    }
+    const submit = (e) => {
+        e.preventDefault();
+        post('/admin/users/create/');
+    };
 
     return (
-        <AdminLayout title="New User">
-            <form className="max-w-md mx-auto space-y-4" onSubmit={submit}>
-                <div>
-                    <Label>Username</Label>
-                    <Input required value={form.username} onChange={e => change('username', e.target.value)} />
-                </div>
-                <div>
-                    <Label>Email</Label>
-                    <Input type="email" required value={form.email} onChange={e => change('email', e.target.value)} />
-                </div>
-                <div>
-                    <Label>Password</Label>
-                    <Input type="password" required value={form.password} onChange={e => change('password', e.target.value)} />
-                </div>
-                <div>
-                    <Label>Role</Label>
-                    <Select value={form.role} onValueChange={v => change('role', v)}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            {roles.map(r => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="flex gap-4">
-                    <label className="flex items-center space-x-2">
-                        <input type="checkbox" checked={form.is_staff} onChange={e => change('is_staff', e.target.checked)} />
-                        <span>Staff?</span>
-                    </label>
-                    <label className="flex items-center space-x-2">
-                        <input type="checkbox" checked={form.is_approved} onChange={e => change('is_approved', e.target.checked)} />
-                        <span>Approved?</span>
-                    </label>
-                </div>
-                <Button type="submit">Create User</Button>
+        <AdminLayout title="Add User">
+            <h1 className="text-xl font-bold mb-4">Add New User</h1>
+            <form onSubmit={submit} className="space-y-4">
+                <input type="text" placeholder="Username"
+                       value={data.username}
+                       onChange={e => setData('username', e.target.value)}
+                       className="border p-2 w-full" />
+                {errors.username && <div className="text-red-500">{errors.username}</div>}
+
+                <input type="email" placeholder="Email (optional)"
+                       value={data.email}
+                       onChange={e => setData('email', e.target.value)}
+                       className="border p-2 w-full" />
+                {errors.email && <div className="text-red-500">{errors.email}</div>}
+
+                <input type="password" placeholder="Password"
+                       value={data.password}
+                       onChange={e => setData('password', e.target.value)}
+                       className="border p-2 w-full" />
+                {errors.password && <div className="text-red-500">{errors.password}</div>}
+
+                <input type="password" placeholder="Confirm Password"
+                       value={data.password2}
+                       onChange={e => setData('password2', e.target.value)}
+                       className="border p-2 w-full" />
+                {errors.password2 && <div className="text-red-500">{errors.password2}</div>}
+
+                <button type="submit" disabled={processing}
+                        className="bg-blue-500 text-white px-4 py-2 rounded">
+                    Save
+                </button>
+                <Link href="/admin/users" className="ml-2">Cancel</Link>
             </form>
         </AdminLayout>
-    )
+    );
 }

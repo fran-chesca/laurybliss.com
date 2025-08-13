@@ -1,36 +1,22 @@
 from allauth.account.adapter import DefaultAccountAdapter
-from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
+
 
 class CustomAccountAdapter(DefaultAccountAdapter):
 
-    def save_user(self, request, user, form, commit=True):
-        user = super().save_user(request, user, form, commit=False)
-        user.role = form.cleaned_data.get('role')
-        user.is_active = False
-        if commit:
-            user.save()
-        return user
+    def is_open_for_signup(self, request):
+        return True  # Signup always allowed
 
-    # Old hook (kept for backward compatibility)
-    def get_email_confirmation_redirect_url(self, request):
-        return '/accounts/pending/'
+    def is_email_verified(self, request, email_address):
+        # By default, return False (email must be verified)
+        return False
 
-    # New hook — make email_address optional
-    def get_email_verification_redirect_url(self, request, email_address=None):
+    def login_allowed(self, user):
+        if not user.emailaddress_set.filter(verified=True).exists():
+            return False  # 🔐 Block login if email not verified
+        return super().login_allowed(user)
+
+    def send_confirmation_mail(self, request, emailaddress, signup):
         """
-        After clicking the email-verification link, redirect here.
-        We accept email_address=None so ConfirmEmailView won't error.
+        Optionally customize the email confirmation message here.
         """
-        return '/accounts/pending/'
-
-    def get_login_redirect_url(self, request):
-        return '/dashboard/'
-
-    def clean_authentication(self, request, user, login, password):
-        if not user.is_approved:
-            raise ValidationError(
-                _("Your account is pending approval by an administrator."),
-                code='account_not_approved'
-            )
-        return super().clean_authentication(request, user, login, password)
+        super().send_confirmation_mail(request, emailaddress, signup)

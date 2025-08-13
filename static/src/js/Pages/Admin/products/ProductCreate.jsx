@@ -10,11 +10,9 @@ export default function CreateProduct({ categories = [], groups = [], sellers = 
         introduction: '',
         category: '',
         group: '',
-        seller: '',
         price: '',
         original_price: '',
         stock_quantity: 0,
-        product_video: null,
     });
 
     const handleChange = (e) => {
@@ -108,46 +106,6 @@ export default function CreateProduct({ categories = [], groups = [], sellers = 
                             <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
                     </select>
-
-                    <select
-                        name="seller"
-                        value={form.seller}
-                        onChange={handleChange}
-                        className="p-2 border rounded"
-                        required
-                    >
-                        <option value="">-- Select Seller (Author) --</option>
-                        {sellers.map(s => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
-                        ))}
-                    </select>
-
-                    <input
-                        type="file"
-                        name="product_video"
-                        onChange={handleChange}
-                        className="p-2 border"
-                    />
-
-                    <label className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            name="is_new"
-                            checked={form.is_new}
-                            onChange={handleChange}
-                        />
-                        <span>New Arrival</span>
-                    </label>
-
-                    <label className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            name="is_best"
-                            checked={form.is_best}
-                            onChange={handleChange}
-                        />
-                        <span>Best Seller</span>
-                    </label>
                 </div>
 
                 <textarea

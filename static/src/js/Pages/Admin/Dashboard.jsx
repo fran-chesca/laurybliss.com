@@ -3,7 +3,6 @@ import React from 'react';
 import { StatCard } from '../components/admin/StatCard.jsx'
 import { LineChart } from '../components/admin/LineChart.jsx'
 import { BarChart } from '../components/admin/BarChart.jsx'
-import { PieChart } from '../components/admin/PieChart.jsx'
 import { TopProductsTable } from '../components/admin/TopProductsTable.jsx'
 import { RecentOrders } from '../components/admin/RecentOrders.jsx'
 
@@ -15,7 +14,6 @@ export default function Dashboard({
                                       monthly_orders,
                                       top_products,
                                       stock_distribution,
-                                      user_roles,
                                       recent_orders
                                   }) {
     return (
@@ -43,10 +41,7 @@ export default function Dashboard({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <div className="bg-white rounded-lg shadow p-4">
-                    <h2 className="text-lg font-semibold text-gray-700 mb-4">User Roles</h2>
-                    <PieChart data={user_roles} />
-                </div>
+
                 <div className="bg-white rounded-lg shadow p-4">
                     <h2 className="text-lg font-semibold text-gray-700 mb-4">Top Products</h2>
                     <TopProductsTable data={top_products} />

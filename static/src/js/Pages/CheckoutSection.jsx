@@ -6,7 +6,7 @@ import { useCurrency } from './components/CurrencyContext.jsx';
 import { Link } from "@inertiajs/react";
 import SuccessModal from "./components/SuccessModal.jsx";
 
-const CheckoutSection = () => {
+const CheckoutSection = ({product, user_data }) => {
     const { cart, setCart, calculateSubtotal, discountCode, setDiscountCode, clearCart } = useCart(() => {
         const savedCart = localStorage.getItem('cart');
         return savedCart ? JSON.parse(savedCart) : [];
@@ -24,18 +24,15 @@ const CheckoutSection = () => {
     // Shipping / Contact info
     const [shippingInfo, setShippingInfo] = useState(() => {
         const saved = localStorage.getItem('shippingInfo');
-        return saved
-            ? JSON.parse(saved)
-            : {
-                first_name: '',
-                last_name: '',
-                email: '',
-                phone: '',
-                address: '',
-                city: '',
-                zip: '',
-                country: '',
-            };
+        return saved ? JSON.parse(saved) : {
+            first_name: user_data.first_name || '',
+            last_name: user_data.last_name || '',
+            phone: user_data.phone || '',
+            address: user_data.address || '',
+            city: user_data.city || '',
+            zip_code: user_data.zip_code || '',
+            country: user_data.country || '',
+        };
     });
 
     // Persist shipping info

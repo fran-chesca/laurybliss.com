@@ -1,82 +1,62 @@
-// static/src/js/Pages/Auth/Login.jsx
-import React from 'react';
-import { useForm, Link } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { router, usePage } from '@inertiajs/react';
 
-export default function Login({ errors: serverErrors = {} }) {
-    const { data, setData, post, processing, errors: inertiaErrors } = useForm({
-        login: '',
-        password: '',
-    });
+export default function Login() {
+  const { errors } = usePage().props;
 
-    // Merge serverErrors (from props) and inertiaErrors (from Inertia validation)
-    const errors = { ...serverErrors, ...inertiaErrors };
+  const [form, setForm] = useState({
+    login: '',
+    password: '',
+  });
 
-    function handleSubmit(e) {
-        e.preventDefault();
-        post('/accounts/login/', {
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            transform: (data) => {
-                // convert JS object to URLSearchParams
-                return new URLSearchParams(data).toString();
-            }
-        });
-    }
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-    return (
-        <div className="max-w-md mx-auto mt-16 p-6 border rounded">
-            <h1 className="text-2xl font-bold mb-4">Log In</h1>
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    router.post('/accounts/login/', form);
+  };
 
-            <form onSubmit={handleSubmit} noValidate>
-                {/* Login Field */}
-                <div className="mb-4">
-                    <input
-                        type="text"
-                        name="login"
-                        placeholder="Email or Username"
-                        value={data.login}
-                        onChange={(e) => setData('login', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    />
-                    {errors.login && Array.isArray(errors.login) && (
-                        <div className="mt-1">
-                            {errors.login.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-                {/* Password Field */}
-                <div className="mb-4">
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    />
-                    {errors.password && Array.isArray(errors.password) && (
-                        <div className="mt-1">
-                            {errors.password.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                >
-                    {processing ? 'Logging in…' : 'Log In'}
-                </button>
-            </form>
-
-            <p className="mt-4 text-center text-sm">
-                Don’t have an account? <a href="/accounts/signup/" className="text-blue-600">Sign up</a>
-            </p>
-        </div>
-    );
+  return (
+    <div className="h-screen flex justify-center items-center bg-gray-100">
+      <div className="max-w-md w-full p-4 bg-white rounded shadow-md">
+        <h2 className="text-2xl font-bold text-center mb-4">Login</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex flex-col">
+            <label className="text-sm font-medium" htmlFor="login">Email or Username</label>
+            <input
+              type="text"
+              name="login"
+              id="login"
+              placeholder="Email or Username"
+              value={form.login}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-blue-500"
+            />
+            {errors?.login && <p className="text-sm text-red-500">{errors.login[0].message}</p>}
+          </div>
+          <div className="flex flex-col">
+            <label className="text-sm font-medium" htmlFor="password">Password</label>
+            <input
+              type="password"
+              name="password"
+              id="password"
+              placeholder="Password"
+              value={form.password}
+              onChange={handleChange}
+              className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-blue-500"
+            />
+            {errors?.password && <p className="text-sm text-red-500">{errors.password[0].message}</p>}
+          </div>
+          <button
+            type="submit"
+            className="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-500"
+          >
+            Login
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 }

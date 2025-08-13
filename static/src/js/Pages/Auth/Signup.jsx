@@ -1,144 +1,50 @@
-// static/src/js/Pages/Auth/Signup.jsx
+// resources/js/Pages/Auth/Signup.jsx
+import React, { useState } from 'react';
+import { router } from '@inertiajs/react';
 
-import React from 'react';
-import { useForm, Link } from '@inertiajs/react';
-
-export default function Signup({ errors: serverErrors = {} }) {
-    // Initialize form state, including the new 'role' field
-    const { data, setData, post, processing, errors: inertiaErrors } = useForm({
+export default function Signup() {
+    const [form, setForm] = useState({
         username: '',
         email: '',
         password1: '',
         password2: '',
-        role: 'viewer',  // default selection
+        address: '',
     });
 
-    // Merge server‑side errors with Inertia validation errors
-    const errors = { ...serverErrors, ...inertiaErrors };
+    const [errors, setErrors] = useState({});
+
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/accounts/signup/');
+        router.post('/accounts/signup/', form, {
+            onError: (errors) => setErrors(errors),
+        });
     };
 
     return (
-        <div className="max-w-md mx-auto mt-16 p-6 border rounded shadow">
-            <h1 className="text-2xl font-bold mb-6 text-center">Sign Up</h1>
-            <form onSubmit={handleSubmit} noValidate>
-                {/* Username */}
-                <div className="mb-4">
-                    <input
-                        type="text"
-                        name="username"
-                        placeholder="Username"
-                        value={data.username}
-                        onChange={(e) => setData('username', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    />
-                    {errors.username && Array.isArray(errors.username) && (
-                        <div className="mt-1">
-                            {errors.username.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
+        <div className="max-w-md mx-auto p-4 bg-white rounded shadow">
+            <h2 className="text-2xl font-bold mb-4">Signup</h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <input name="username" value={form.username} onChange={handleChange} placeholder="Username" className="w-full border p-2" />
+                {errors.username && <div className="text-red-500 text-sm">{errors.username}</div>}
 
-                {/* Email */}
-                <div className="mb-4">
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        value={data.email}
-                        onChange={(e) => setData('email', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    />
-                    {errors.email && Array.isArray(errors.email) && (
-                        <div className="mt-1">
-                            {errors.email.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="Email" className="w-full border p-2" />
+                {errors.email && <div className="text-red-500 text-sm">{errors.email}</div>}
 
-                {/* Password */}
-                <div className="mb-4">
-                    <input
-                        type="password"
-                        name="password1"
-                        placeholder="Password"
-                        value={data.password1}
-                        onChange={(e) => setData('password1', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    />
-                    {errors.password1 && Array.isArray(errors.password1) && (
-                        <div className="mt-1">
-                            {errors.password1.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <input name="password1" type="password" value={form.password1} onChange={handleChange} placeholder="Password" className="w-full border p-2" />
+                {errors.password1 && <div className="text-red-500 text-sm">{errors.password1}</div>}
 
-                {/* Confirm Password */}
-                <div className="mb-4">
-                    <input
-                        type="password"
-                        name="password2"
-                        placeholder="Confirm Password"
-                        value={data.password2}
-                        onChange={(e) => setData('password2', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    />
-                    {errors.password2 && Array.isArray(errors.password2) && (
-                        <div className="mt-1">
-                            {errors.password2.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <input name="password2" type="password" value={form.password2} onChange={handleChange} placeholder="Confirm Password" className="w-full border p-2" />
+                {errors.password2 && <div className="text-red-500 text-sm">{errors.password2}</div>}
 
-                {/* Role Selector */}
-                <div className="mb-6">
-                    <label className="block mb-2 font-medium">Role</label>
-                    <select
-                        name="role"
-                        value={data.role}
-                        onChange={(e) => setData('role', e.target.value)}
-                        className="w-full p-2 border rounded"
-                    >
-                        <option value="author">Author</option>
-                        <option value="viewer">Viewer</option>
-                    </select>
-                    {errors.role && Array.isArray(errors.role) && (
-                        <div className="mt-1">
-                            {errors.role.map((err, i) => (
-                                <p key={i} className="text-red-600 text-sm">{err.message}</p>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <textarea name="address" value={form.address} onChange={handleChange} placeholder="Address" className="w-full border p-2" />
+                {errors.address && <div className="text-red-500 text-sm">{errors.address}</div>}
 
-                {/* Submit Button */}
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
-                >
-                    {processing ? 'Signing up…' : 'Sign Up'}
-                </button>
+                <button type="submit" className="w-full bg-blue-500 text-white py-2 rounded">Sign Up</button>
             </form>
-
-            {/* Link to Login */}
-            <p className="mt-6 text-center text-sm">
-                Already have an account?{' '}
-                <a href="/accounts/login/" className="text-blue-600 hover:underline">
-                    Log in
-                </a>
-            </p>
         </div>
     );
 }

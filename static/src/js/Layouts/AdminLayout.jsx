@@ -32,7 +32,11 @@ const NAV_SECTIONS = [
         title: 'Management',
         links: [
             { label: 'Staffs', href: '/admin/users', icon: Users },
+            { label: 'Users', href: '/admin/users', icon: Users },
             { label: 'Products', href: '/admin/products', icon: Package },
+            {label: 'Videos',href: '/admin/product-videos/', icon: Package },
+            {label: 'Grouped-Products',href: '/admin/product-groups/', icon: Package },
+
             { label: 'Categories', href: '/admin/categories', icon: Layers },
             { label: 'Reviews', href: '/admin/reviews', icon: Star },
             { label: 'Warehouse', href: '/admin/warehouse', icon: Warehouse },

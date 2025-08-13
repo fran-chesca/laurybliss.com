@@ -1,5 +1,4 @@
-from django.shortcuts import get_object_or_404, redirect
-from product.models import Product, Category, Review , ReviewMedia,ProductGroup
+from product.models import Product, Category, Review , ReviewMedia,ProductGroup,ProductVideo
 from product.models import ProductImage
 from django.http import HttpResponseBadRequest, JsonResponse
 import json
@@ -8,7 +7,8 @@ from django.core.paginator import Paginator
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils.text import slugify
 from django.db.models import Q
-
+from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_http_methods
 from django.views import View
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
@@ -47,6 +47,7 @@ class ProductEditView(View):
         # tell frontend whether the current user can fully edit
         can_edit_full = bool(request.user.is_superuser or getattr(request.user, "role", "") == "admin")
 
+
         return render(request, "Admin/products/ProductEdit", {
             "product": {
                 "id": product.id,
@@ -75,6 +76,7 @@ class ProductEditView(View):
                 }
             },
             "can_edit_full": can_edit_full,
+
         })
 
     def post(self, request, pk):
@@ -140,9 +142,10 @@ class ProductEditView(View):
         group_id = data.get("group")
         product.group = ProductGroup.objects.filter(id=group_id).first() if group_id else None
 
-        seller_id = data.get("seller")
-        if seller_id:
-            product.seller = User.objects.filter(id=seller_id).first()
+
+        product.category = Category.objects.filter(id=data.get("category")).first()
+        product.group = ProductGroup.objects.filter(id=data.get("group")).first() if data.get("group") else None
+
 
         product.save()
         messages.success(request, "Product updated successfully.")
@@ -159,20 +162,9 @@ class ProductCreateView(View):
     def get(self, request):
         categories = Category.objects.values("id", "name")
         groups = ProductGroup.objects.values("id", "title")
-        sellers = User.objects.filter(role='author').values("id", "first_name", "last_name", "username")
-
-        seller_list = []
-        for s in sellers:
-            full_name = f"{s['first_name']} {s['last_name']}".strip() or s['username']
-            seller_list.append({
-                "id": s["id"],
-                "name": full_name
-            })
-
         return render(request, "Admin/products/ProductCreate", {
             "categories": list(categories),
             "groups": list(groups),
-            "sellers": seller_list,
         })
 
     def post(self, request):
@@ -185,15 +177,12 @@ class ProductCreateView(View):
         introduction = data.get("introduction", "")
         category_id = data.get("category")
         group_id = data.get("group")
-        seller_id = data.get("seller")
         price = data.get("price")
         original_price = data.get("original_price")
         stock_quantity = data.get("stock_quantity", 0)
-        product_video = files.get("product_video")
 
         category = Category.objects.filter(id=category_id).first()
         group = ProductGroup.objects.filter(id=group_id).first() if group_id else None
-        seller = User.objects.filter(id=seller_id, role='author').first()
 
         product = Product.objects.create(
             type=type,
@@ -204,10 +193,8 @@ class ProductCreateView(View):
             price=price,
             original_price=original_price or None,
             stock_quantity=stock_quantity,
-            product_video=product_video,
             category=category,
             group=group,
-            seller=seller,
         )
 
         messages.success(request, f"Product '{product.title}' created successfully!")
@@ -218,10 +205,9 @@ def product_list_view(request):
     require_staff(request.user)
     search_query = request.GET.get("search", "")
     category_name = request.GET.get("category", "")
-    seller_name = request.GET.get("seller", "")
     product_type = request.GET.get("type", "")
 
-    products = Product.objects.select_related('category', 'seller', 'group')
+    products = Product.objects.select_related('category', 'group')
 
     if search_query:
         products = products.filter(
@@ -233,8 +219,6 @@ def product_list_view(request):
     if category_name:
         products = products.filter(category__name__iexact=category_name)
 
-    if seller_name:
-        products = products.filter(seller__username__iexact=seller_name)
 
     if product_type:
         products = products.filter(type=product_type)
@@ -256,7 +240,6 @@ def product_list_view(request):
             "updated_at": p.updated_at.strftime('%Y-%m-%d'),
             "type": p.get_type_display(),
             "category": p.category.name if p.category else None,
-            "seller": p.seller.username if p.seller else "Admin",
             "group": p.group.title if p.group else "-",
         }
         for p in paginated_products
@@ -276,11 +259,9 @@ def product_list_view(request):
         "filters": {
             "search": search_query,
             "category": category_name,
-            "seller": seller_name,
             "type": product_type
         },
         "categories": list(categories),
-        "sellers": list(sellers),
         "auth": {   # <--- add this
             "user": {
                 "id": request.user.id,
@@ -290,6 +271,7 @@ def product_list_view(request):
                 "is_staff": bool(request.user.is_staff),
             }
         }
+
     })
 
 
@@ -315,7 +297,6 @@ def product_detail(request, id):
             'stock_quantity': product.stock_quantity,
             'category': product.category.name if product.category else '',
             'created_at': product.created_at.strftime('%Y-%m-%d'),
-            'seller': product.seller.username if product.seller else 'N/A',
         }
     })
 
@@ -599,13 +580,12 @@ class ProductGroupListView(View):
         require_staff(request.user)
         return super().dispatch(request, *args, **kwargs)
     def get(self, request):
-        groups = ProductGroup.objects.select_related("category").order_by('-id')
+        groups = ProductGroup.objects.select_related().order_by('-id')
         data = [{
             "id": g.id,
             "title": g.title,
             "slug": g.slug,
             "description": g.description,
-            "category_name": g.category.name,
             "video_url": request.build_absolute_uri(g.product_video.url) if g.product_video else None
         } for g in groups]
         return render(request, "Admin/products/ProductGroups", {"groups": data})
@@ -623,17 +603,14 @@ class ProductGroupCreateView(View):
     def post(self, request):
         title = request.POST.get("title")
         description = request.POST.get("description")
-        category_id = request.POST.get("category")
         introduction = request.POST.get("introduction")
         video = request.FILES.get("product_video")
 
-        category = Category.objects.get(id=category_id)
 
         ProductGroup.objects.create(
             title=title,
             slug=slugify(title),
             description=description,
-            category=category,
             introduction=introduction,
             product_video=video
         )
@@ -718,3 +695,64 @@ class ProductGroupDeleteView(View):
         return redirect("/admin/product-groups/")
 
 
+method_decorator(csrf_exempt, name='dispatch')
+@require_http_methods(["GET"])
+def product_video_list(request):
+    videos = ProductVideo.objects.select_related('product').all()
+    return render(request, "Admin/products/ProductVideoList", {
+        "videos": [
+            {
+                "id": v.id,
+                "product_title": v.product.title if v.product else None,
+                "video": v.video.url if v.video else None,
+                "alt": v.alt
+            }
+            for v in videos
+        ]
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def product_video_create(request):
+    if request.method == "GET":
+        products = Product.objects.all().values("id", "title")
+        return render(request, "Admin/products/ProductVideoCreate", {
+            "products": list(products)
+        })
+
+    data = request.POST
+    video_file = request.FILES.get("video")
+
+    ProductVideo.objects.create(
+        product_id=data.get("product"),
+        video=video_file,
+        alt=data.get("alt", "")
+    )
+    return redirect("/admin/product-videos/")
+
+
+@require_http_methods(["GET", "POST"])
+def product_video_edit(request, pk):
+    video = get_object_or_404(ProductVideo, pk=pk)
+
+    if request.method == "GET":
+        products = Product.objects.all().values("id", "title")
+        return render(request, "Admin/products/ProductVideoEdit", {
+            "video": {
+                "id": video.id,
+                "product": video.product.id if video.product else "",
+                "alt": video.alt,
+                "video_url": video.video.url if video.video else None
+            },
+            "products": list(products)
+        })
+
+    data = request.POST
+    video.product_id = data.get("product")
+    video.alt = data.get("alt", "")
+
+    if "video" in request.FILES:
+        video.video = request.FILES["video"]
+
+    video.save()
+    return redirect("/admin/product-videos/")

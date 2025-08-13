@@ -15,7 +15,6 @@ export default function Products() {
         router.get("/admin/products", {
             search,
             category,
-            seller,
             type,
         });
     };
@@ -25,7 +24,6 @@ export default function Products() {
             page: pageNum,
             search,
             category,
-            seller,
             type,
         });
     };
@@ -66,16 +64,6 @@ export default function Products() {
                     ))}
                 </select>
                 <select
-                    value={seller}
-                    onChange={(e) => setSeller(e.target.value)}
-                    className="p-2 border rounded w-full md:w-1/5"
-                >
-                    <option value="">All Sellers</option>
-                    {sellers.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                    ))}
-                </select>
-                <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
                     className="p-2 border rounded w-full md:w-1/5"
@@ -94,19 +82,19 @@ export default function Products() {
                 <table className="min-w-full text-xs text-left">
                     <thead className="bg-gray-100 text-gray-600 uppercase text-xs">
                     <tr>
-                        <th className="px-2 py-2">ID</th>
-                        <th className="px-2 py-2">Title</th>
-                        <th className="px-2 py-2">Slug</th>
-                        <th className="px-2 py-2">Description</th>
-                        <th className="px-2 py-2">Price</th>
-                        <th className="px-2 py-2">Original Price</th>
-                        <th className="px-2 py-2">Stock</th>
-                        <th className="px-2 py-2">Created</th>
-                        <th className="px-2 py-2">Updated</th>
-                        <th className="px-2 py-2">Type</th>
-                        <th className="px-2 py-2">Category</th>
-                        <th className="px-2 py-2">Seller</th>
-                        <th className="px-2 py-2">Actions</th>
+
+                        <th className="px-4 py-2">ID</th>
+                        <th className="px-4 py-2">Title</th>
+                        <th className="px-4 py-2">Slug</th>
+                        <th className="px-4 py-2">Description</th>
+                        <th className="px-4 py-2">Price</th>
+                        <th className="px-4 py-2">Original Price</th>
+                        <th className="px-4 py-2">Stock</th>
+                        <th className="px-4 py-2">Created</th>
+                        <th className="px-4 py-2">Updated</th>
+                        <th className="px-4 py-2">Type</th>
+                        <th className="px-4 py-2">Category</th>
+                        <th className="px-4 py-2">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -119,19 +107,19 @@ export default function Products() {
                     )}
                     {products.map((p) => (
                         <tr key={p.id} className="border-b hover:bg-gray-50">
-                            <td className="px-2 py-2">{p.id}</td>
-                            <td className="px-2 py-2">{p.title}</td>
-                            <td className="px-2 py-2">{p.slug}</td>
-                            <td className="px-2 py-2">{p.description.slice(0, 50)}...</td>
-                            <td className="px-2 py-2">${p.price}</td>
-                            <td className="px-2 py-2">{p.original_price ? `$${p.original_price}` : "-"}</td>
-                            <td className="px-2 py-2">{p.stock_quantity}</td>
-                            <td className="px-2 py-2">{p.created_at}</td>
-                            <td className="px-2 py-2">{p.updated_at}</td>
-                            <td className="px-2 py-2">{p.type}</td>
-                            <td className="px-2 py-2">{p.category}</td>
-                            <td className="px-2 py-2">{p.seller}</td>
-                            <td className="px-2 py-2 space-x-2">
+
+                            <td className="px-4 py-2">{p.id}</td>
+                            <td className="px-4 py-2">{p.title}</td>
+                            <td className="px-4 py-2">{p.slug}</td>
+                            <td className="px-4 py-2">{p.description.slice(0, 50)}...</td>
+                            <td className="px-4 py-2">${p.price}</td>
+                            <td className="px-4 py-2">{p.original_price ? `$${p.original_price}` : "-"}</td>
+                            <td className="px-4 py-2">{p.stock_quantity}</td>
+                            <td className="px-4 py-2">{p.created_at}</td>
+                            <td className="px-4 py-2">{p.updated_at}</td>
+                            <td className="px-4 py-2">{p.type}</td>
+                            <td className="px-4 py-2">{p.category}</td>
+                            <td className="px-4 py-2 space-x-2">
                                 <a href={`/admin/products/${p.id}/detail`} className="text-green-600 hover:underline">
                                     View
                                 </a>

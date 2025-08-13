@@ -6,7 +6,6 @@ export default function ProductGroupCreate({ categories }) {
     const [formData, setFormData] = useState({
         title: '',
         description: '',
-        category: '',
         introduction: '',
         product_video: null,
     });
@@ -49,18 +48,6 @@ export default function ProductGroupCreate({ categories }) {
                     onChange={handleChange}
                     className="w-full p-2 border rounded"
                 />
-                <select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    required
-                    className="w-full p-2 border rounded"
-                >
-                    <option value="">Select Category</option>
-                    {categories.map(cat => (
-                        <option key={cat.id} value={cat.id}>{cat.name}</option>
-                    ))}
-                </select>
                 <textarea
                     name="introduction"
                     placeholder="Introduction (Optional)"

@@ -7,6 +7,7 @@ from django.contrib.auth import logout
 from django.contrib.admin.views.decorators import staff_member_required
 from .permissions import require_superuser, require_second_admin, require_staff
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
 
 from django.views.decorators.http import require_POST
 from django.db.models.functions import TruncMonth, TruncDate
@@ -271,7 +272,19 @@ def contact(request):
     return render(request, 'Contact')
 
 def checkout(request):
-    return render(request, 'CheckoutSection')
+    user = request.user
+    return render(request, 'CheckoutSection', {
+        "user_data": {
+            "first_name": user.first_name or "",
+            "last_name": user.last_name or "",
+            "email": user.email or "",
+            "phone": user.phone or "",
+            "address": user.address or "",
+            "city": "",
+            "zip_code":  "",
+            "country": user.country or "",
+        }
+    })
 
 
 @staff_member_required
@@ -325,11 +338,6 @@ def admin_dashboard(request):
             .order_by("-stock_quantity")[:5]
         ),
 
-        "user_roles": list(
-            User.objects
-            .values("role")
-            .annotate(count=Count("id"))
-        ),
 
         "recent_orders": list(
             Transaction.objects
@@ -393,8 +401,7 @@ def customer_list_view(request):
             'id',
             'username',
             'email',
-            'role',
-            'is_approved',
+
             'date_joined',
         )
     )

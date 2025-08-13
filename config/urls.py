@@ -5,8 +5,7 @@ from django.conf.urls.static import static
 from config.views import home, custom_logout, about, checkout,admin_dashboard,contact
 from product.views import submit_review,category_list
 from . import views
-from config.view  import admin_products,auth,admin_categories,admin_transactions
-
+from config.view  import admin_products,auth,admin_categories,admin_transactions,admin_users
 
 
 
@@ -15,15 +14,23 @@ urlpatterns = [
     path('accounts/pending/', user_views.pending_page, name='account_pending'),
     path('dashboard/', user_views.dashboard_page, name='dashboard'),
     path('dashboard/', include('users.urls')),
-    path('accounts/login/', auth.login_view, name='account_login'),
-    path('accounts/signup/', auth.signup_view, name='account_signup'),
-    path('accounts/profile/', auth.profile_view, name='account_profile'),
+
+    path("accounts/signup/", auth.signup_view, name="signup"),
+    path("accounts/login/", auth.login_view, name="login"),
+    path("accounts/profile", auth.profile_view, name="profile"),
+    path("accounts/email-sent/", auth.email_sent_view, name="email_sent"),
+
 
 
     path('admin/dashboard/', admin_dashboard, name='admin_dashboard'),
     path('admin/analytics/', views.analytics_view, name='admin_analytics'),
     path('admin/sales/', views.sales_view, name='admin_sales'),
 
+    path('admin/users/', admin_users.admin_users_list, name='admin_users_list'),
+    path('admin/users/create/', admin_users.admin_user_create, name='admin_user_create'),
+    path('admin/users/<int:pk>/edit/', admin_users.admin_user_edit, name='admin_user_edit'),
+    path('admin/users/<int:pk>/delete/', admin_users.admin_user_delete, name='admin_user_delete'),
+    path('admin/users/<int:pk>/', admin_users.admin_user_detail, name='admin_user_detail'),
 
 
     # Management
@@ -48,6 +55,9 @@ urlpatterns = [
     path("admin/products/images/upload/", admin_products.ProductImageUploadView.as_view(), name="product_image_upload"),
     path("admin/products/images/<int:pk>/delete/", admin_products.ProductImageDeleteView.as_view(), name="product_image_delete"),
 
+    path("admin/product-videos/", admin_products.product_video_list, name="product_video_list"),
+    path("admin/product-videos/create/", admin_products.product_video_create, name="product_video_create"),
+    path("admin/product-videos/<int:pk>/edit/", admin_products.product_video_edit, name="product_video_edit"),
 
     #grouped products
     path("admin/product-groups/", admin_products.ProductGroupListView.as_view(), name="product_group_list"),
@@ -94,7 +104,6 @@ urlpatterns = [
     path('categories/', category_list, name='category_list'),
 
     path('accounts/login/', auth.login_view, name='account_login'),
-    path('accounts/signup/', auth.signup_view, name='account_signup'),
     path('accounts/profile/', auth.profile_view, name='account_profile'),
 
 ]

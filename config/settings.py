@@ -32,7 +32,6 @@ SITE_ID = 1
 # Application definition
 
 INSTALLED_APPS = [
-    'unfold',
     # Django built-ins
     'django.contrib.admin',
     'django.contrib.auth',
@@ -104,7 +103,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'storedatabases',
+        'NAME': 'laurybliss',
         'USER': 'root',
         'PASSWORD': '',
         'HOST': 'localhost',
@@ -154,11 +153,22 @@ AUTHENTICATION_BACKENDS = (
 )
 
 ACCOUNT_LOGIN_METHODS = {'username', 'email'}
-ACCOUNT_SIGNUP_FIELDS = ['username*', 'email*', 'password1*', 'password2*']
+ACCOUNT_SIGNUP_FIELDS = [
+    'username*',
+    'email*',
+    'password1*',
+    'password2*',
+    'address',
+]
+
 ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = False
 ACCOUNT_ADAPTER = 'users.adapter.CustomAccountAdapter'
 ACCOUNT_FORMS = {'signup': 'users.forms.CustomSignupForm'}
+LOGIN_REDIRECT_URL = "/"
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_LOGIN_ATTEMPTS_LIMIT = 5
+ACCOUNT_LOGIN_ATTEMPTS_TIMEOUT = 300
 
 # Email via Gmail SMTP
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

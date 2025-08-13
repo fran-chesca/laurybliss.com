@@ -51,21 +51,29 @@ export default function AppLayout({ children }) {
         /^\/admin\/users\/\d+\/detail$/,
 
 
+
         /^\/admin\/settings$/,
         //admin product/create
         /^\/admin\/products\/create$/,
         /^\/admin\/products\/\d+\/edit$/,
         /^\/admin\/products\/\d+\/detail$/,
         /^\/admin\/products\/images$/,
+        /^\/admin\/product-videos$/,
+        /^\/admin\/product-videos\/create$/,
+
+
         /^\/admin\/product-groups$/,
         /^\/admin\/product-groups\/create$/,
         /^\/admin\/product-groups\/\d+\/detail$/,
+
 
         //accounts
         /^\/accounts\/login$/,
         /^\/accounts\/signup$/,
         /^\/accounts\/profile$/,
         /^\/accounts\/pending$/,
+        /^\/accounts\/email-sent$/,
+
         //admin/categories
         /^\/admin\/categories$/,
         /^\/admin\/categories\/\d+\/edit$/,
