@@ -92,6 +92,34 @@ function ProductCard({
         localStorage.setItem('currency', selectedCurrency.code);
     }, [selectedCurrency]);
 
+    const { wishlist = [] } = usePage().props;
+    const [wishlistIds, setWishlistIds] = useState(() =>
+        wishlist.map(item => item.product.id)
+    );
+
+    useEffect(() => {
+        const ids = wishlist.map(item => item.product.id);
+        setWishlistIds(ids);
+    }, []);
+
+
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
     return (
         <div className="rounded-lg overflow-hidden shadow-sm w-full bg-white relative">
             <div className="absolute top-1 left-1 flex flex-col items-start space-y-0.5 z-20 w-max">
@@ -114,14 +142,37 @@ function ProductCard({
 
 
             <Link href={`/products/${slug}`}>
-                <div className="relative w-full h-64 group">
+                <div className="relative w-full h-48 group">
                     {/* Icons, hidden until hover */}
                     <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                         <button
-                            onClick={e => { e.preventDefault(); /* wishlist logic */ }}
-                            className="p-1 bg-white rounded-full shadow hover:bg-red-50"
+                            onClick={async e => {
+                                e.preventDefault();
+                                try {
+                                    const res = await fetch('/products/api/wishlist/', {
+                                        method: 'POST',
+                                        credentials: 'include',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRFToken': getCookie('csrftoken'),
+                                        },
+                                        body: JSON.stringify({ product_id: id }),
+                                    });
+                                    const payload = await res.json();
+                                    if (res.ok) {
+                                        toast.success(payload.message);
+                                        setWishlistIds(prev => prev.includes(id) ? prev : [...prev, id]);
+                                    } else {
+                                        toast.error(payload.error || 'Erreur serveur');
+                                    }
+                                } catch (err) {
+                                    console.error(err);
+                                    toast.error('Impossible d’ajouter aux favoris');
+                                }
+                            }}
+                            className="p-1 bg-white rounded-full shadow"
                         >
-                            <FiHeart className="text-yellow-600 w-5 h-5" />
+                            <FiHeart className={`w-5 h-5 ${wishlistIds.includes(id) ? 'text-red-500' : 'text-yellow-600'}`} />
                         </button>
 
                         {/* Share button container */}
@@ -139,8 +190,8 @@ function ProductCard({
                                 <button
                                     onClick={e => {
                                         e.preventDefault();
-                                        const url = `${window.location.origin}/products/${p.slug}`;
-                                        const text = `${p.title}\nPrice: ${convertAmount(p.price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
+                                        const url = `${window.location.origin}/products/${slug}`;
+                                        const text = `${title}\nPrice: ${convertAmount(price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
                                         window.open(
                                             `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
                                             '_blank'
@@ -153,8 +204,8 @@ function ProductCard({
                                 <button
                                     onClick={e => {
                                         e.preventDefault();
-                                        const url = `${window.location.origin}/products/${p.slug}`;
-                                        const text = `${p.title}\nPrice: ${convertAmount(p.price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
+                                        const url = `${window.location.origin}/products/${slug}`;
+                                        const text = `${title}\nPrice: ${convertAmount(price).toFixed(2)}${selectedCurrency.symbol}\n${url}`;
                                         window.open(
                                             `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`,
                                             '_blank'
@@ -163,8 +214,8 @@ function ProductCard({
                                     className="p-1 bg-green-500 text-white rounded-full shadow hover:bg-green-600"
                                 >
                                     <FaWhatsapp className="w-4 h-4" />
-                                </button>*
-                                
+                                </button>
+
                             </div>
                         </div>
                     </div>

@@ -14,6 +14,7 @@ urlpatterns = [
     path('', home, name='home'),
     path('accounts/pending/', user_views.pending_page, name='account_pending'),
     path('dashboard/', user_views.dashboard_page, name='dashboard'),
+    path('dashboard/', include('users.urls')),
     path('accounts/login/', auth.login_view, name='account_login'),
     path('accounts/signup/', auth.signup_view, name='account_signup'),
     path('accounts/profile/', auth.profile_view, name='account_profile'),
@@ -29,6 +30,11 @@ urlpatterns = [
     path('admin/customers/', views.customer_list_view, name='admin_customers'),
     path('admin/warehouse/', views.warehouse_view, name='admin_warehouse'),
     path('admin/reports/', views.reports_view, name='  admin_reports'),
+    path('admin/users/create/', views.create_any_user, name='create_any_user'),
+    path('admin/users/', views.list_users, name='list_users'),
+    path('admin/users/<int:user_id>/edit/', views.edit_user, name='edit_user'),
+    path('admin/users/<int:user_id>/delete/', views.delete_user, name='delete_user'),
+
 
     #AdminProductsRoutes
     path('admin/products/', admin_products.product_list_view, name='admin_products'),

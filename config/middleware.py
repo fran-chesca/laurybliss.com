@@ -27,6 +27,8 @@ class InertiaUserMiddleware(MiddlewareMixin):
                 "email_verified": verified,
                 # include role if you have one on your User model
                 "role": getattr(user, "role", "viewer"),
+                "is_superuser":   user.is_superuser,  # ✅ Add this line
+
             }
         else:
             auth_user = None

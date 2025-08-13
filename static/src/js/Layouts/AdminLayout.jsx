@@ -31,6 +31,7 @@ const NAV_SECTIONS = [
     {
         title: 'Management',
         links: [
+            { label: 'Staffs', href: '/admin/users', icon: Users },
             { label: 'Products', href: '/admin/products', icon: Package },
             { label: 'Categories', href: '/admin/categories', icon: Layers },
             { label: 'Reviews', href: '/admin/reviews', icon: Star },
@@ -54,7 +55,7 @@ export default function AdminLayout({ children, user }) {
 
     const toggleSidebar = () => setIsOpen(prev => !prev)
 
-    const logout = () => router.post('/logout')
+    const logout = () => router.post('/logout/')
 
     const NavLink = ({ href, icon: Icon, label }) => {
         const isActive = url.startsWith(href)

@@ -4,7 +4,7 @@ import AdminLayout from "../../../Layouts/AdminLayout.jsx";
 import { FaSearch } from "react-icons/fa";
 
 export default function Products() {
-    const { products = [], pagination = {}, filters = {}, categories = [], sellers = [] } = usePage().props;
+    const { products = [], pagination = {}, filters = {}, categories = [], sellers = [], auth = {}, } = usePage().props;
 
     const [search, setSearch] = useState(filters.search || "");
     const [category, setCategory] = useState(filters.category || "");
@@ -34,13 +34,15 @@ export default function Products() {
         <AdminLayout>
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-3xl font-bold text-[#2f365f]">Products</h1>
-                <a href="/admin/products/create" className="bg-orange-500 text-white px-4 py-2 rounded shadow">
-                    ➕ Add Product
-                </a>
+                { (auth?.user?.is_superuser || auth?.user?.role === 'admin') && (
+                    <a href="/admin/products/create" className="bg-orange-500 text-white px-4 py-2 rounded shadow">
+                        ➕ Add Product
+                    </a>
+                )}
             </div>
 
             {/* Filters */}
-            <div className="bg-white rounded-lg p-4 shadow mb-4 flex flex-wrap gap-4 items-center">
+            <div className="bg-white rounded-lg p-4 shadow mb-4 flex flex-wrap gap-4 items-center w-[65rem]">
                 <div className="relative w-full md:w-1/4">
                     <input
                         type="text"
@@ -89,22 +91,22 @@ export default function Products() {
 
             {/* Product Table */}
             <div className="bg-white rounded-lg shadow overflow-x-auto">
-                <table className="min-w-full text-sm text-left">
+                <table className="min-w-full text-xs text-left">
                     <thead className="bg-gray-100 text-gray-600 uppercase text-xs">
                     <tr>
-                        <th className="px-4 py-2">ID</th>
-                        <th className="px-4 py-2">Title</th>
-                        <th className="px-4 py-2">Slug</th>
-                        <th className="px-4 py-2">Description</th>
-                        <th className="px-4 py-2">Price</th>
-                        <th className="px-4 py-2">Original Price</th>
-                        <th className="px-4 py-2">Stock</th>
-                        <th className="px-4 py-2">Created</th>
-                        <th className="px-4 py-2">Updated</th>
-                        <th className="px-4 py-2">Type</th>
-                        <th className="px-4 py-2">Category</th>
-                        <th className="px-4 py-2">Seller</th>
-                        <th className="px-4 py-2">Actions</th>
+                        <th className="px-2 py-2">ID</th>
+                        <th className="px-2 py-2">Title</th>
+                        <th className="px-2 py-2">Slug</th>
+                        <th className="px-2 py-2">Description</th>
+                        <th className="px-2 py-2">Price</th>
+                        <th className="px-2 py-2">Original Price</th>
+                        <th className="px-2 py-2">Stock</th>
+                        <th className="px-2 py-2">Created</th>
+                        <th className="px-2 py-2">Updated</th>
+                        <th className="px-2 py-2">Type</th>
+                        <th className="px-2 py-2">Category</th>
+                        <th className="px-2 py-2">Seller</th>
+                        <th className="px-2 py-2">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -117,28 +119,30 @@ export default function Products() {
                     )}
                     {products.map((p) => (
                         <tr key={p.id} className="border-b hover:bg-gray-50">
-                            <td className="px-4 py-2">{p.id}</td>
-                            <td className="px-4 py-2">{p.title}</td>
-                            <td className="px-4 py-2">{p.slug}</td>
-                            <td className="px-4 py-2">{p.description.slice(0, 50)}...</td>
-                            <td className="px-4 py-2">${p.price}</td>
-                            <td className="px-4 py-2">{p.original_price ? `$${p.original_price}` : "-"}</td>
-                            <td className="px-4 py-2">{p.stock_quantity}</td>
-                            <td className="px-4 py-2">{p.created_at}</td>
-                            <td className="px-4 py-2">{p.updated_at}</td>
-                            <td className="px-4 py-2">{p.type}</td>
-                            <td className="px-4 py-2">{p.category}</td>
-                            <td className="px-4 py-2">{p.seller}</td>
-                            <td className="px-4 py-2 space-x-2">
+                            <td className="px-2 py-2">{p.id}</td>
+                            <td className="px-2 py-2">{p.title}</td>
+                            <td className="px-2 py-2">{p.slug}</td>
+                            <td className="px-2 py-2">{p.description.slice(0, 50)}...</td>
+                            <td className="px-2 py-2">${p.price}</td>
+                            <td className="px-2 py-2">{p.original_price ? `$${p.original_price}` : "-"}</td>
+                            <td className="px-2 py-2">{p.stock_quantity}</td>
+                            <td className="px-2 py-2">{p.created_at}</td>
+                            <td className="px-2 py-2">{p.updated_at}</td>
+                            <td className="px-2 py-2">{p.type}</td>
+                            <td className="px-2 py-2">{p.category}</td>
+                            <td className="px-2 py-2">{p.seller}</td>
+                            <td className="px-2 py-2 space-x-2">
                                 <a href={`/admin/products/${p.id}/detail`} className="text-green-600 hover:underline">
                                     View
                                 </a>
                                 <a href={`/admin/products/${p.id}/edit`} className="text-blue-600 hover:underline">
                                     Edit
                                 </a>
-                                <button onClick={() => confirm("Are you sure?") && router.delete(`/admin/products/${p.id}/delete/`)} className="text-red-600 hover:underline">
-                                    Delete
-                                </button>
+                                { (auth?.user?.is_superuser || auth?.user?.role === 'admin') && (
+                                    <button onClick={() => confirm("Are you sure?") && router.delete(`/admin/products/${p.id}/delete/`)} className="text-red-600 hover:underline">
+                                        Delete
+                                    </button>
+                                )}
                             </td>
                         </tr>
                     ))}

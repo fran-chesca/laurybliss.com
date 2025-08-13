@@ -16,16 +16,36 @@ from django.shortcuts import redirect
 from django.contrib import messages
 from inertia import render
 from users.models import User
+from config.permissions import require_superuser, require_second_admin, require_staff
 
 
 @method_decorator(csrf_exempt, name='dispatch')
 @method_decorator(staff_member_required, name='dispatch')
 class ProductEditView(View):
+    """
+    - Any is_staff user may GET the edit page (so staff/admin/superuser can view),
+      but only 'admin' role or superuser may change all fields.
+    - Plain staff (role == 'staff') may only update stock_quantity.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        # Basic gate: must be at least staff (or superuser). require_staff should raise PermissionDenied otherwise.
+        require_staff(request.user)
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request, pk):
         product = get_object_or_404(Product, pk=pk)
         categories = Category.objects.values("id", "name")
         groups = ProductGroup.objects.values("id", "title")
-        sellers = User.objects.filter(role='author').values("id", "username", "first_name", "last_name")
+        sellers_qs = User.objects.filter(role='author').values("id", "username", "first_name", "last_name")
+
+        sellers = [
+            {"id": s["id"], "name": f"{s['first_name']} {s['last_name']}".strip() or s["username"]}
+            for s in sellers_qs
+        ]
+
+        # tell frontend whether the current user can fully edit
+        can_edit_full = bool(request.user.is_superuser or getattr(request.user, "role", "") == "admin")
 
         return render(request, "Admin/products/ProductEdit", {
             "product": {
@@ -37,22 +57,24 @@ class ProductEditView(View):
                 "introduction": product.introduction,
                 "price": float(product.price),
                 "original_price": float(product.original_price) if product.original_price else '',
-                "is_new": product.is_new,
-                "is_best": product.is_best,
                 "stock_quantity": product.stock_quantity,
                 "category": product.category.id if product.category else '',
                 "seller": product.seller.id if product.seller else '',
-                "product_video": request.build_absolute_uri(product.product_video.url) if product.product_video else None,
             },
             "categories": list(categories),
             "groups": list(groups),
-            "sellers": [
-                {
-                    "id": s["id"],
-                    "name": f"{s['first_name']} {s['last_name']}".strip() or s["username"]
+            "sellers": sellers,
+            # info for client-side UI
+            "auth": {
+                "user": {
+                    "id": request.user.id,
+                    "username": request.user.username,
+                    "role": getattr(request.user, "role", None),
+                    "is_superuser": bool(request.user.is_superuser),
+                    "is_staff": bool(request.user.is_staff),
                 }
-                for s in sellers
-            ],
+            },
+            "can_edit_full": can_edit_full,
         })
 
     def post(self, request, pk):
@@ -60,28 +82,80 @@ class ProductEditView(View):
         data = request.POST
         files = request.FILES
 
-        product.type = data.get("type", "single")
-        product.title = data.get("title")
-        product.description = data.get("description")
-        product.introduction = data.get("introduction", "")
-        product.price = data.get("price")
-        product.original_price = data.get("original_price") or None
-        product.stock_quantity = data.get("stock_quantity") or 0
+        # decide permissions for update
+        is_super = bool(request.user.is_superuser)
+        is_admin_role = getattr(request.user, "role", "") == "admin"
+        is_plain_staff = (getattr(request.user, "role", "") == "staff") and not is_super and not is_admin_role
 
-        product.category = Category.objects.filter(id=data.get("category")).first()
-        product.group = ProductGroup.objects.filter(id=data.get("group")).first() if data.get("group") else None
-        product.seller = User.objects.filter(id=data.get("seller")).first()
+        if is_plain_staff:
+            # staff may only update stock_quantity
+            stock_q = data.get("stock_quantity")
+            if stock_q is None:
+                raise PermissionDenied("Staff can only update stock quantity.")
+            try:
+                product.stock_quantity = int(stock_q)
+            except (TypeError, ValueError):
+                # you may want to return JsonResponse with validation errors if using Inertia forms
+                messages.error(request, "Stock quantity must be an integer.")
+                return redirect(request.path)  # or re-render with error
+            product.save()
+            messages.success(request, "Stock updated successfully.")
+            return redirect("/admin/products/")
 
-        if files.get("product_video"):
-            product.product_video = files.get("product_video")
+        # otherwise admin-role or superuser -> allow full edit (sanitized)
+        # Validate required fields as needed
+        title = data.get("title", product.title).strip()
+        if title:
+            product.title = title
+
+        description = data.get("description", product.description)
+        product.description = description
+
+        product.introduction = data.get("introduction", product.introduction)
+
+        price_val = data.get("price")
+        if price_val is not None and price_val != "":
+            try:
+                product.price = float(price_val)
+            except ValueError:
+                messages.error(request, "Price must be a number.")
+                return redirect(request.path)
+
+        original_price_val = data.get("original_price")
+        product.original_price = (float(original_price_val) if original_price_val else None)
+
+        stock_q = data.get("stock_quantity")
+        if stock_q is not None and stock_q != "":
+            try:
+                product.stock_quantity = int(stock_q)
+            except ValueError:
+                messages.error(request, "Stock quantity must be an integer.")
+                return redirect(request.path)
+
+        # category / group / seller binding
+        category_id = data.get("category")
+        if category_id:
+            product.category = Category.objects.filter(id=category_id).first()
+
+        group_id = data.get("group")
+        product.group = ProductGroup.objects.filter(id=group_id).first() if group_id else None
+
+        seller_id = data.get("seller")
+        if seller_id:
+            product.seller = User.objects.filter(id=seller_id).first()
 
         product.save()
         messages.success(request, "Product updated successfully.")
         return redirect("/admin/products/")
 
+
 @method_decorator(csrf_exempt, name='dispatch')
 @method_decorator(staff_member_required, name='dispatch')
 class ProductCreateView(View):
+    def dispatch(self, request, *args, **kwargs):
+        # enforce role == 'admin' or superuser
+        require_second_admin(request.user)
+        return super().dispatch(request, *args, **kwargs)
     def get(self, request):
         categories = Category.objects.values("id", "name")
         groups = ProductGroup.objects.values("id", "title")
@@ -139,12 +213,9 @@ class ProductCreateView(View):
         messages.success(request, f"Product '{product.title}' created successfully!")
         return redirect("admin_products")
 
-
-
-
-
 @staff_member_required
 def product_list_view(request):
+    require_staff(request.user)
     search_query = request.GET.get("search", "")
     category_name = request.GET.get("category", "")
     seller_name = request.GET.get("seller", "")
@@ -209,17 +280,28 @@ def product_list_view(request):
             "type": product_type
         },
         "categories": list(categories),
-        "sellers": list(sellers)
+        "sellers": list(sellers),
+        "auth": {   # <--- add this
+            "user": {
+                "id": request.user.id,
+                "username": request.user.username,
+                "role": getattr(request.user, "role", None),
+                "is_superuser": bool(request.user.is_superuser),
+                "is_staff": bool(request.user.is_staff),
+            }
+        }
     })
 
 
 @staff_member_required
 def product_delete(request, id):
+    require_second_admin(request.user)
     product = get_object_or_404(Product, pk=id)
     product.delete()
     return redirect('admin_products')
 @staff_member_required
 def product_detail(request, id):
+    require_staff(request.user)
     product = get_object_or_404(Product, pk=id)
 
     return render(request, 'Admin/products/ProductDetail', {
@@ -232,18 +314,17 @@ def product_detail(request, id):
             'original_price': float(product.original_price) if product.original_price else None,
             'stock_quantity': product.stock_quantity,
             'category': product.category.name if product.category else '',
-            'is_new': product.is_new,
-            'is_best': product.is_best,
-            'video_url': product.product_video.url if product.product_video else '',
             'created_at': product.created_at.strftime('%Y-%m-%d'),
             'seller': product.seller.username if product.seller else 'N/A',
         }
     })
 
-
-
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductImageListView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_staff(request.user)
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request):
         products = Product.objects.all().values('id', 'title')
         selected_product_id = request.GET.get('product')
@@ -265,6 +346,10 @@ class ProductImageListView(View):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductImageUploadView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_second_admin(request.user)
+        return super().dispatch(request, *args, **kwargs)
+
     def post(self, request):
         product_id = request.POST.get('product_id')
         product = get_object_or_404(Product, id=product_id)
@@ -276,6 +361,10 @@ class ProductImageUploadView(View):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductImageDeleteView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_second_admin(request.user)
+        return super().dispatch(request, *args, **kwargs)
+
     def post(self, request, pk):
         image = get_object_or_404(ProductImage, pk=pk)
         product_id = image.product.id
@@ -284,6 +373,7 @@ class ProductImageDeleteView(View):
 
 @staff_member_required
 def review_create_view(request):
+    require_staff(request.user)
     if request.method == 'POST':
         data = request.POST
         files = request.FILES
@@ -316,10 +406,10 @@ def review_create_view(request):
         }
     })
 
-
 @staff_member_required
 @csrf_exempt
 def review_list_view(request):
+    require_staff(request.user)
     search = request.GET.get("search", "")
     rating = request.GET.get("rating", "")
     start_date = request.GET.get("start_date", "")
@@ -398,9 +488,9 @@ def review_list_view(request):
         },
     })
 
-
 @staff_member_required
 def edit_review(request, review_id):
+    require_staff(request.user)
     review = get_object_or_404(Review, pk=review_id)
 
     if request.method == 'POST':
@@ -436,10 +526,9 @@ def edit_review(request, review_id):
         }
     })
 
-
-
 @staff_member_required
 def review_delete_view(request, id):
+    require_staff(request.user)
     review = get_object_or_404(Review, pk=id)
     review.delete()
     #flash success message
@@ -449,6 +538,7 @@ def review_delete_view(request, id):
 
 @staff_member_required
 def review_detail(request, review_id):
+    require_staff(request.user)
     review = get_object_or_404(Review, pk=review_id)
     media_files = review.media_files.all()
 
@@ -478,6 +568,7 @@ def review_detail(request, review_id):
 @staff_member_required
 @require_POST
 def upload_review_media(request, review_id):
+    require_staff(request.user)
     review = get_object_or_404(Review, pk=review_id)
     files = request.FILES.getlist('media')
 
@@ -496,6 +587,7 @@ def upload_review_media(request, review_id):
 
 @staff_member_required
 def delete_review_media(request, media_id):
+    require_staff(request.user)
     media = get_object_or_404(ReviewMedia, pk=media_id)
     media.delete()
     return JsonResponse({'success': True})
@@ -503,6 +595,9 @@ def delete_review_media(request, media_id):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductGroupListView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_staff(request.user)
+        return super().dispatch(request, *args, **kwargs)
     def get(self, request):
         groups = ProductGroup.objects.select_related("category").order_by('-id')
         data = [{
@@ -518,6 +613,9 @@ class ProductGroupListView(View):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductGroupCreateView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_second_admin(request.user)
+        return super().dispatch(request, *args, **kwargs)
     def get(self, request):
         categories = Category.objects.values('id', 'name')
         return render(request, "Admin/products/CreateProductGroup", {"categories": list(categories)})
@@ -543,9 +641,11 @@ class ProductGroupCreateView(View):
         return redirect("/admin/product-groups/")
 
 
-
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductGroupEditView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_staff(request.user)
+        return super().dispatch(request, *args, **kwargs)
     def get(self, request, pk):
         group = get_object_or_404(ProductGroup, pk=pk)
         categories = Category.objects.values('id', 'name')
@@ -579,6 +679,9 @@ class ProductGroupEditView(View):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductGroupDetailView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_second_admin(request.user)
+        return super().dispatch(request, *args, **kwargs)
     def get(self, request, pk):
         group = get_object_or_404(ProductGroup, pk=pk)
         related_products = Product.objects.filter(group=group).select_related("category", "seller")
@@ -605,6 +708,9 @@ class ProductGroupDetailView(View):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductGroupDeleteView(View):
+    def dispatch(self, request, *args, **kwargs):
+        require_second_admin(request.user)
+        return super().dispatch(request, *args, **kwargs)
     def post(self, request, pk):
         group = get_object_or_404(ProductGroup, pk=pk)
         group.delete()

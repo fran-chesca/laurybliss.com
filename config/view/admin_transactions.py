@@ -11,10 +11,15 @@ from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 from transactions.models import Transaction
 from django.http import JsonResponse
+from config.permissions import require_superuser, require_second_admin, require_staff
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.middleware.csrf import get_token
 
 
+@ensure_csrf_cookie
 @staff_member_required
 def transaction_list_view(request):
+    require_staff(request.user)
     search       = request.GET.get('search', '').strip()
     sort         = request.GET.get('sort', 'recent')
     status_filter= request.GET.get('status')    # no default to ''!
@@ -60,12 +65,24 @@ def transaction_list_view(request):
             'sort':   sort,
             'status': status_filter or '',
         },
+        'auth': {   # <-- add this
+            'user': {
+                'id': request.user.id,
+                'username': request.user.username,
+                'role': getattr(request.user, 'role', None),
+                'is_superuser': bool(request.user.is_superuser),
+                'is_staff': bool(request.user.is_staff),
+            }
+        },
+        'csrf': get_token(request),
     })
 
-@csrf_exempt  # only use this for dev, in production use CSRF token properly
+
+
 @require_POST
 @staff_member_required
 def update_transaction_status(request, pk):
+    require_staff(request.user)
     try:
         tx = Transaction.objects.get(pk=pk)
         new_status = request.POST.get("status")
@@ -73,12 +90,14 @@ def update_transaction_status(request, pk):
             tx.status = new_status
             tx.save()
             return JsonResponse({"success": True, "new_status": tx.status})
-        return JsonResponse({"success": False, "error": "Invalid or same status"})
+        return JsonResponse({"success": False, "error": "Invalid or same status"}, status=400)
     except Transaction.DoesNotExist:
-        return JsonResponse({"success": False, "error": "Transaction not found"})
+        return JsonResponse({"success": False, "error": "Transaction not found"}, status=404)
+
 
 @staff_member_required
 def transaction_detail_view(request, pk):
+    require_staff(request.user)
     tx = get_object_or_404(Transaction.objects.select_related('product','buyer'), pk=pk)
     return render(request, "Admin/transactions/TransactionDetail", {
         'transaction': {
@@ -97,15 +116,16 @@ def transaction_detail_view(request, pk):
                 'phone': tx.phone or '',
                 'address': tx.address or '',
                 'city': tx.city or '',
-                'state': tx.state or '',
                 'zip_code': tx.zip_code or '',
                 'country': tx.country or '',
             },
         }
     })
 
+@require_POST
 @staff_member_required
 def transaction_delete_view(request, pk):
+    require_second_admin(request.user)
     tx = get_object_or_404(Transaction, pk=pk)
     tx.delete()
     messages.success(request, "Transaction deleted.")

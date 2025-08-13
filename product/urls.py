@@ -11,5 +11,6 @@ urlpatterns = [
     path('api/autocomplete/', views.product_autocomplete, name='product-autocomplete'),
     path('api/products/suggestions/', views.product_suggestions, name='product_suggestions'),
     path('api/product-videos/', views.product_video_list, name='product_video_list'),
+    path('api/wishlist/', views.add_to_wishlist, name='add_to_wishlist'),
 
 ]

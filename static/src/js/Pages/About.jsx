@@ -1,108 +1,89 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 
-export default function About() {
+export default function AboutPage() {
     return (
-        <div className="max-w-7xl mx-auto px-6 py-16 bg-gray-50 mt-20">
-            {/* Heading Section */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold text-gray-900 mb-4">About DevShop</h1>
-                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Welcome to <span className="font-semibold text-sky-600">DevShop</span> — your one-stop destination for premium electronics, fashion, home essentials, beauty, and more.
-                    We are committed to curating high-quality products that enrich your lifestyle.
-                </p>
-            </div>
-
-            {/* Mission Section */}
-            <section className="mb-14 px-4">
-                <h2 className="text-2xl font-bold text-gray-900 mb-3">Our Mission</h2>
-                <p className="text-gray-600 leading-relaxed">
-                    At DevShop, we empower everyday living by offering a seamless shopping experience. Whether you're upgrading your tech, refreshing your wardrobe, or transforming your living space — we're here to help you make it happen.
-                </p>
+        <div className="bg-white text-gray-800 mt-20">
+            {/* Hero Section */}
+            <section className="bg-gradient-to-r from-pink-200 via-purple-200 to-indigo-200 py-20">
+                <div className="max-w-4xl mx-auto text-center px-6">
+                    <h1 className="text-5xl font-extrabold mb-4">Beauty & Art, Curated for You</h1>
+                    <p className="text-lg mb-8">
+                        At <span className="font-semibold text-yellow-600">LAURYBLISS</span>, we bring together premium cosmetics and personalized portrait services to help you look and feel your best.
+                    </p>
+                    <Link href="/products" className="bg-pink-500 text-white px-8 py-3 rounded-2xl shadow-lg hover:opacity-90 transition">
+                        Shop Now
+                    </Link>
+                </div>
             </section>
 
-            {/* What We Offer Section */}
-            <section className="mb-14 px-4">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">What We Offer</h2>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-gray-600">
-                    <div className="bg-white p-4 rounded-lg shadow-xl">
-                        <h3 className="font-semibold text-gray-900 mb-2">Electronics</h3>
-                        <p>Latest smartphones, laptops, TVs, and smart devices to keep you connected and entertained.</p>
+            {/* Our Story */}
+            <section className="py-16 px-6">
+                <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <h2 className="text-3xl font-bold mb-4">Our Story</h2>
+                        <p className="mb-4">
+                            Founded in 2025 by makeup artist & photographer Jane Doe, our brand was born out of a passion for self-expression through beauty and art. What started as a small studio shoot has blossomed into an online boutique offering handcrafted cosmetics and custom portrait experiences worldwide.
+                        </p>
+                        <p>
+                            We believe every face tells a story, and every product enhances your unique canvas. From ethically sourced pigments to expert photography sessions, we ensure excellence in every detail.
+                        </p>
                     </div>
-                    <div className="bg-white p-4 rounded-lg shadow-xl">
-                        <h3 className="font-semibold text-gray-900 mb-2">Home Appliances</h3>
-                        <p>Durable appliances — refrigerators, washers, microwaves, and more for modern living.</p>
-                    </div>
-                    <div className="bg-white p-4 rounded-lg shadow-xl">
-                        <h3 className="font-semibold text-gray-900 mb-2">Fashion</h3>
-                        <p>Stylish apparel and accessories for men, women, and children — fit for every occasion.</p>
-                    </div>
-                    <div className="bg-white p-4 rounded-lg shadow-xl">
-                        <h3 className="font-semibold text-gray-900 mb-2">Beauty & Skincare</h3>
-                        <p>Top-notch skincare products, perfumes, and self-care essentials curated for your glow.</p>
-                    </div>
-                    <div className="bg-white p-4 rounded-lg shadow-xl">
-                        <h3 className="font-semibold text-gray-900 mb-2">Furniture & Décor</h3>
-                        <p>Inspiring furniture and home décor to transform your spaces into elegant sanctuaries.</p>
+                    <div>
+                        <img src="/static/images/dev5.jpg" alt="Our Story" className="rounded-2xl shadow-md object-cover w-full h-100" />
                     </div>
                 </div>
             </section>
 
-            {/* Why Choose Us Section */}
-            <section className="mb-14 px-4">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Why Shop With Us?</h2>
-                <ul className="space-y-4">
-                    <li className="flex items-start pb-3 border-b border-gray-200 last:border-b-0">
-            <span className="flex items-center justify-center w-8 h-8 bg-green-100 text-green-700 rounded-full mr-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-            </span>
-                        <div>
-                            <span className="font-medium text-gray-900">Quality Guaranteed</span> — Handpicked products for reliability and satisfaction.
+            {/* Mission & Values */}
+            <section className="bg-gray-50 py-16 px-6">
+                <div className="max-w-4xl mx-auto text-center">
+                    <h2 className="text-3xl font-bold mb-8">Our Mission & Values</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div className="p-6 bg-white rounded-2xl shadow">
+                            <h3 className="text-xl font-semibold mb-2">Quality First</h3>
+                            <p>We source only the finest ingredients and use professional-grade equipment for flawless results.</p>
                         </div>
-                    </li>
-                    <li className="flex items-start pb-3 border-b border-gray-200 last:border-b-0">
-            <span className="flex items-center justify-center w-8 h-8 bg-green-100 text-green-700 rounded-full mr-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-            </span>
-                        <div>
-                            <span className="font-medium text-gray-900">Trusted Brands</span> — Only the best from global and local partners.
+                        <div className="p-6 bg-white rounded-2xl shadow">
+                            <h3 className="text-xl font-semibold mb-2">Creativity & Self-Expression</h3>
+                            <p>We celebrate individuality and encourage you to express your true self through color and light.</p>
                         </div>
-                    </li>
-                    <li className="flex items-start pb-3 border-b border-gray-200 last:border-b-0">
-            <span className="flex items-center justify-center w-8 h-8 bg-green-100 text-green-700 rounded-full mr-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-            </span>
-                        <div>
-                            <span className="font-medium text-gray-900">Fast & Secure Delivery</span> — Quick, safe shipping to your doorstep.
+                        <div className="p-6 bg-white rounded-2xl shadow">
+                            <h3 className="text-xl font-semibold mb-2">Sustainability & Care</h3>
+                            <p>Eco-friendly packaging and cruelty-free formulations are at the heart of everything we do.</p>
                         </div>
-                    </li>
-                    <li className="flex items-start">
-            <span className="flex items-center justify-center w-8 h-8 bg-green-100 text-green-700 rounded-full mr-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-            </span>
-                        <div>
-                            <span className="font-medium text-gray-900">Customer-Centric Support</span> — Friendly and responsive team at your service.
+                    </div>
+                </div>
+            </section>
+
+            {/* Team */}
+            <section className="py-16 px-6">
+                <div className="max-w-4xl mx-auto text-center">
+                    <h2 className="text-3xl font-bold mb-8">Meet the Team</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                        <div className="flex flex-col items-center">
+                            <img src="/images/team-jane.jpg" alt="Jane Doe" className="w-32 h-32 rounded-full mb-4 object-cover" />
+                            <h4 className="font-semibold">Jane Doe</h4>
+                            <p className="text-gray-600">Founder & Lead Artist</p>
                         </div>
-                    </li>
-                </ul>
+                        <div className="flex flex-col items-center">
+                            <img src="/images/team-john.jpg" alt="John Smith" className="w-32 h-32 rounded-full mb-4 object-cover" />
+                            <h4 className="font-semibold">John Smith</h4>
+                            <p className="text-gray-600">Head Photographer</p>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             {/* Call to Action */}
-            <div className="text-center px-4">
-                <Link href="/products">
-                    <button className="bg-black text-white px-6 py-3 text-lg font-bold rounded hover:bg-gray-800 transition duration-300 cursor-pointer">
-                        Browse Our Collection
-                    </button>
-                </Link>
-            </div>
+            <section className="bg-gradient-to-r from-purple-200 to-pink-200 py-16 text-center">
+                <h2 className="text-4xl font-bold mb-4">Ready for Your Transformation?</h2>
+                <p className="mb-8">Explore our collection of luxury cosmetics or book your personalized portrait session today.</p>
+                <div className="space-x-4">
+                    <button className="bg-indigo-600 text-white px-6 py-3 rounded-2xl hover:opacity-90 transition">Browse Products</button>
+                    <button className="bg-green-600 text-white px-6 py-3 rounded-2xl hover:opacity-90 transition">Book a Session</button>
+                </div>
+            </section>
         </div>
     );
 }

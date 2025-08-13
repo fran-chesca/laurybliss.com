@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
 from product.models import Product
 
+
 @login_required
 def dashboard_page(request):
     page = 'DashboardAuthor' if request.user.role=='author' else 'UserDashboardLayout'
@@ -174,42 +175,35 @@ def dashboard_wallet(request):
         },
     )
 
-
 @login_required
 def dashboard_wishlist(request):
-    wishlist = Wishlist.objects.filter(user=request.user).select_related("product")
-    items = [
-        {
-            "id": item.id,
-            "product": {
-                "id": item.product.id,
-                "title": item.product.title,
-                "price": float(item.product.price),
-                "image": (
-                    item.product.images.first().image.url
-                    if item.product.images.exists()
-                    else None
-                ),
-                "stock": item.product.stock_quantity > 0,
+    items = Wishlist.objects.filter(user=request.user).select_related('product')
+    data = []
+    for w in items:
+        p = w.product
+        data.append({
+            'id': w.id,
+            'product': {
+                'id':         p.id,
+                'slug':       p.slug,
+                'title':      p.title,
+                'price':      float(p.price),
+                'image_url':  p.images.first().image.url if p.images.exists() else None,
+                'in_stock':   p.stock_quantity > 0,
             },
-            "added_at": item.added_at.strftime("%Y-%m-%d"),
-            "price_at_addition": float(item.price_at_addition),
-            "price_dropped": item.product.price < item.price_at_addition,
-        }
-        for item in wishlist
-    ]
-    return render(request, "Dashboard/Wishlist", {"wishlist": items})
-
+            'added_at':         w.added_at.isoformat(),
+            'price_at_addition': float(w.price_at_addition),
+            'price_dropped':    p.price < w.price_at_addition,
+        })
+    return render(request, 'Dashboard/Wishlist', props={'wishlist': data})
 
 @login_required
-def add_to_wishlist(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
-    Wishlist.objects.get_or_create(
-        user=request.user,
-        product=product,
-        defaults={"price_at_addition": product.price},
-    )
-    return redirect(request.META.get("HTTP_REFERER", "/"))
+def remove_from_wishlist(request, product_id):
+    w = get_object_or_404(Wishlist, user=request.user, product_id=product_id)
+    w.delete()
+    return redirect('dashboard_wishlist')
+
+
 
 
 @login_required

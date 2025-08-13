@@ -167,7 +167,7 @@ EMAIL_PORT = 587
 EMAIL_HOST_USER = 'sedrickottia5@gmail.com'
 EMAIL_HOST_PASSWORD = 'yecfwjluvsozvyji'      # Use an App Password if you have 2FA enabled
 EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = 'DevShop <sedrickottia5@gmail.com>'
+DEFAULT_FROM_EMAIL = 'Laurybliss <sedrickottia5@gmail.com>'
 ADMIN_EMAIL = 'sedrickottia4@gmail.com'  # Where new-signup alerts go# (Later swap this out for your Gmail SMTP settings)
 
 

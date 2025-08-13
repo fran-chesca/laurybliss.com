@@ -96,8 +96,6 @@ export default function Home({ setIsCartOpen, isCartOpen, categories }) {
 
     const [selectedCategory, setSelectedCategory] = useState(null);
 
-
-
     const handleAddToCart = (product) => {
         setSelectedCategory(
             product?.category?.name || 'Unknown'
@@ -226,6 +224,34 @@ export default function Home({ setIsCartOpen, isCartOpen, categories }) {
         const debounce = setTimeout(() => fetchSuggestions(query), 200);
         return () => clearTimeout(debounce);
     }, [query]);
+
+    const { wishlist = [] } = usePage().props;
+    const [wishlistIds, setWishlistIds] = useState(() =>
+        wishlist.map(item => item.product.id)
+    );
+
+    useEffect(() => {
+        const ids = wishlist.map(item => item.product.id);
+        setWishlistIds(ids);
+    }, []);
+
+
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                // Does this cookie string begin with the name we want?
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
 
     return (
         <>
@@ -376,10 +402,33 @@ export default function Home({ setIsCartOpen, isCartOpen, categories }) {
                                         {/* Icons, hidden until hover */}
                                         <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                                             <button
-                                                onClick={e => { e.preventDefault(); /* wishlist logic */ }}
-                                                className="p-1 bg-white rounded-full shadow hover:bg-red-50"
+                                                onClick={async e => {
+                                                    e.preventDefault();
+                                                    try {
+                                                        const res = await fetch('/products/api/wishlist/', {
+                                                            method: 'POST',
+                                                            credentials: 'include',
+                                                            headers: {
+                                                                'Content-Type': 'application/json',
+                                                                'X-CSRFToken': getCookie('csrftoken'),
+                                                            },
+                                                            body: JSON.stringify({ product_id: p.id }),
+                                                        });
+                                                        const payload = await res.json();
+                                                        if (res.ok) {
+                                                            toast.success(payload.message);
+                                                            setWishlistIds(prev => prev.includes(p.id) ? prev : [...prev, p.id]);
+                                                        } else {
+                                                            toast.error(payload.error || 'Erreur serveur');
+                                                        }
+                                                    } catch (err) {
+                                                        console.error(err);
+                                                        toast.error('Impossible d’ajouter aux favoris');
+                                                    }
+                                                }}
+                                                className="p-1 bg-white rounded-full shadow"
                                             >
-                                                <FiHeart className="text-yellow-600 w-5 h-5" />
+                                                <FiHeart className={`w-5 h-5 ${wishlistIds.includes(p.id) ? 'text-red-500' : 'text-yellow-600'}`} />
                                             </button>
 
                                             {/* Share button container */}

@@ -3,7 +3,8 @@ import { router, usePage } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
 
 export default function EditProduct() {
-    const { product, categories, groups, sellers } = usePage().props;
+    const { product, categories, groups, sellers, auth, can_edit_full } = usePage().props;
+    const role = auth?.user?.role;
 
     const [formData, setFormData] = useState({
         type: product.type || 'single',
@@ -33,9 +34,15 @@ export default function EditProduct() {
     const handleSubmit = (e) => {
         e.preventDefault();
         const payload = new FormData();
-        Object.entries(formData).forEach(([key, value]) => {
-            if (value !== null) payload.append(key, value);
-        });
+        // If staff, only append stock_quantity
+        if (role === 'staff') {
+            payload.append('stock_quantity', formData.stock_quantity);
+        } else {
+            // otherwise append all fields
+            Object.entries(formData).forEach(([key, value]) => {
+                if (value !== null) payload.append(key, value);
+            });
+        }
         router.post(`/admin/products/${product.id}/edit/`, payload);
     };
 
@@ -44,102 +51,101 @@ export default function EditProduct() {
             <div className="max-w-4xl mx-auto bg-white p-6 rounded shadow">
                 <h1 className="text-2xl font-bold mb-6">Edit Product</h1>
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block mb-1 font-semibold">Type</label>
-                            <select name="type" value={formData.type} onChange={handleChange} className="w-full border p-2 rounded">
-                                <option value="single">Single Product</option>
-                                <option value="grouped">Grouped Product</option>
-                            </select>
-                        </div>
-
-                        {formData.type === 'grouped' && (
-                            <div>
-                                <label className="block mb-1 font-semibold">Product Group</label>
-                                <select name="group" value={formData.group} onChange={handleChange} className="w-full border p-2 rounded">
-                                    <option value="">Select Group</option>
-                                    {groups.map(g => (
-                                        <option key={g.id} value={g.id}>{g.title}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
-
-                        <div>
-                            <label className="block mb-1 font-semibold">Seller</label>
-                            <select name="seller" value={formData.seller} onChange={handleChange} className="w-full border p-2 rounded">
-                                <option value="">Select Seller</option>
-                                {sellers.map(s => (
-                                    <option key={s.id} value={s.id}>{s.name}</option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block mb-1 font-semibold">Category</label>
-                            <select name="category" value={formData.category} onChange={handleChange} className="w-full border p-2 rounded">
-                                <option value="">Select Category</option>
-                                {categories.map(c => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block mb-1 font-semibold">Price</label>
-                            <input type="number" name="price" value={formData.price} onChange={handleChange} className="w-full border p-2 rounded" />
-                        </div>
-
-                        <div>
-                            <label className="block mb-1 font-semibold">Original Price</label>
-                            <input type="number" name="original_price" value={formData.original_price} onChange={handleChange} className="w-full border p-2 rounded" />
-                        </div>
-
+                    {/* ==== ONLY staff see this ==== */}
+                    {role === 'staff' ? (
                         <div>
                             <label className="block mb-1 font-semibold">Stock Quantity</label>
-                            <input type="number" name="stock_quantity" value={formData.stock_quantity} onChange={handleChange} className="w-full border p-2 rounded" />
+                            <input
+                                type="number"
+                                name="stock_quantity"
+                                value={formData.stock_quantity}
+                                onChange={handleChange}
+                                className="w-full border p-2 rounded"
+                            />
                         </div>
+                    ) : (
+                        // ==== superusers & role=='admin' see the full form ====
+                        <>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block mb-1 font-semibold">Type</label>
+                                    <select name="type" value={formData.type} onChange={handleChange} className="w-full border p-2 rounded">
+                                        <option value="single">Single Product</option>
+                                        <option value="grouped">Grouped Product</option>
+                                    </select>
+                                </div>
 
-                        <div>
-                            <label className="block mb-1 font-semibold">Product Video</label>
-                            <input type="file" name="product_video" accept="video/*" onChange={handleChange} className="w-full" />
-                            {product.product_video && (
-                                <video controls className="w-full mt-2">
-                                    <source src={product.product_video} type="video/mp4" />
-                                </video>
-                            )}
-                        </div>
-                    </div>
+                                {formData.type === 'grouped' && (
+                                    <div>
+                                        <label className="block mb-1 font-semibold">Product Group</label>
+                                        <select name="group" value={formData.group} onChange={handleChange} className="w-full border p-2 rounded">
+                                            <option value="">Select Group</option>
+                                            {groups.map(g => (
+                                                <option key={g.id} value={g.id}>{g.title}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
 
-                    <div>
-                        <label className="block mb-1 font-semibold">Title</label>
-                        <input type="text" name="title" value={formData.title} onChange={handleChange} className="w-full border p-2 rounded" />
-                    </div>
+                                <div>
+                                    <label className="block mb-1 font-semibold">Seller</label>
+                                    <select name="seller" value={formData.seller} onChange={handleChange} className="w-full border p-2 rounded">
+                                        <option value="">Select Seller</option>
+                                        {sellers.map(s => (
+                                            <option key={s.id} value={s.id}>{s.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                    <div>
-                        <label className="block mb-1 font-semibold">Description</label>
-                        <textarea name="description" value={formData.description} onChange={handleChange} className="w-full border p-2 rounded" rows="3" />
-                    </div>
+                                <div>
+                                    <label className="block mb-1 font-semibold">Category</label>
+                                    <select name="category" value={formData.category} onChange={handleChange} className="w-full border p-2 rounded">
+                                        <option value="">Select Category</option>
+                                        {categories.map(c => (
+                                            <option key={c.id} value={c.id}>{c.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                    <div>
-                        <label className="block mb-1 font-semibold">Introduction</label>
-                        <textarea name="introduction" value={formData.introduction} onChange={handleChange} className="w-full border p-2 rounded" rows="2" />
-                    </div>
+                                <div>
+                                    <label className="block mb-1 font-semibold">Price</label>
+                                    <input type="number" name="price" value={formData.price} onChange={handleChange} className="w-full border p-2 rounded" />
+                                </div>
 
-                    <div className="flex gap-6">
-                        <label className="flex items-center space-x-2">
-                            <input type="checkbox" name="is_new" checked={formData.is_new} onChange={handleChange} />
-                            <span>Is New</span>
-                        </label>
+                                <div>
+                                    <label className="block mb-1 font-semibold">Original Price</label>
+                                    <input type="number" name="original_price" value={formData.original_price} onChange={handleChange} className="w-full border p-2 rounded" />
+                                </div>
 
-                        <label className="flex items-center space-x-2">
-                            <input type="checkbox" name="is_best" checked={formData.is_best} onChange={handleChange} />
-                            <span>Is Best</span>
-                        </label>
-                    </div>
+                                <div>
+                                    <label className="block mb-1 font-semibold">Stock Quantity</label>
+                                    <input type="number" name="stock_quantity" value={formData.stock_quantity} onChange={handleChange} className="w-full border p-2 rounded" />
+                                </div>
 
-                    <button type="submit" className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
-                        Update Product
+                            </div>
+
+                            <div>
+                                <label className="block mb-1 font-semibold">Title</label>
+                                <input type="text" name="title" value={formData.title} onChange={handleChange} className="w-full border p-2 rounded" />
+                            </div>
+
+                            <div>
+                                <label className="block mb-1 font-semibold">Description</label>
+                                <textarea name="description" value={formData.description} onChange={handleChange} className="w-full border p-2 rounded" rows="3" />
+                            </div>
+
+                            <div>
+                                <label className="block mb-1 font-semibold">Introduction</label>
+                                <textarea name="introduction" value={formData.introduction} onChange={handleChange} className="w-full border p-2 rounded" rows="2" />
+                            </div>
+
+                        </>
+                    )}
+                    <button
+                        type="submit"
+                        className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
+                    >
+                        {role === 'staff' ? 'Update Stock' : 'Update Product'}
                     </button>
                 </form>
             </div>

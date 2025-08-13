@@ -62,7 +62,7 @@ const Navbar = ({ setIsCartOpen, auth, isCartHovered, setIsCartHovered, }) => {
 
     const locationPath = typeof window !== 'undefined' ? window.location.pathname : url;
     const normalizedPath = getNormalizedPath(locationPath);
-    const isAlwaysWhitePage = ['/products', '/about'].includes(normalizedPath);
+    const isAlwaysWhitePage = ['/products', '/about', '/contact'].includes(normalizedPath);
 
     const isHomePage = locationPath === '/';
     const isProductDetailPage = locationPath.startsWith('/products/');

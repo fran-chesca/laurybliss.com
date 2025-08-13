@@ -13,6 +13,8 @@ from django.views.decorators.http import require_GET
 from datetime import datetime
 from django.utils import timezone
 from datetime import timedelta
+from django.views.decorators.http import require_POST
+from users.models import Wishlist
 
 def product_list(request):
     """
@@ -313,6 +315,32 @@ def product_detail(request, slug):
         'is_group': False
     })
 
+
+@csrf_exempt  # ⚠️ If you're not using proper CSRF tokens, but better to protect with tokens.
+@require_POST
+@login_required
+def add_to_wishlist(request):
+    data = json.loads(request.body)
+    product_id = data.get('product_id')
+
+    if not product_id:
+        return JsonResponse({'error': 'Missing product ID'}, status=400)
+
+    try:
+        product = Product.objects.get(id=product_id)
+    except Product.DoesNotExist:
+        return JsonResponse({'error': 'Product not found'}, status=404)
+
+    wishlist_item, created = Wishlist.objects.get_or_create(
+        user=request.user,
+        product=product,
+        defaults={'price_at_addition': product.price}
+    )
+
+    if not created:
+        return JsonResponse({'message': 'Already in wishlist'}, status=200)
+
+    return JsonResponse({'message': 'Added to wishlist'})
 
 
 

@@ -32,7 +32,7 @@ export default function AppLayout({ children }) {
     const hideLayoutPatterns = [
         /^\/checkout$/,
         /^\/dashboard$/,
-
+        /^\/dashboard\/wishlist$/,
         /^\/products\/\d+\/review$/,         // the “write a review” form
         /^\/products\/\d+\/review\/thanks$/, // the confirmation page
         /^\/products\/\d+\/review-updated$/, // <-- add this line for review-updated
@@ -47,6 +47,8 @@ export default function AppLayout({ children }) {
         /^\/admin\/orders$/,
         /^\/admin\/users$/,
         /^\/admin\/users\/create$/,
+        /^\/admin\/users\/\d+\/edit$/,
+        /^\/admin\/users\/\d+\/detail$/,
 
 
         /^\/admin\/settings$/,

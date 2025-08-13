@@ -111,13 +111,12 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
 
     const handleAddToCart = () => {
         setCart(prev => {
-            const totalQty = prev.reduce((sum, x) => sum + x.quantity, 0);
-            if (totalQty >= 10) {
-                toast.error('Cart limit reached. You can only have up to 10 items.');
-                return prev;
-            }
             const existing = prev.find(x => x.id === product.id);
             if (existing) {
+                if (existing.quantity >= 10) {
+                    toast.error(`You can only add up to 10 of this item to your cart.`);
+                    return prev;
+                }
                 return prev.map(x =>
                     x.id === product.id ? { ...x, quantity: x.quantity + 1 } : x
                 );
@@ -131,13 +130,12 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
     // Related‑products add-to-cart
     const handleAddRelated = item => {
         setCart(prev => {
-            const totalQty = prev.reduce((sum, x) => sum + x.quantity, 0);
-            if (totalQty >= 10) {
-                toast.error('Cart limit reached. You can only have up to 10 items.');
-                return prev;
-            }
             const existing = prev.find(x => x.id === item.id);
             if (existing) {
+                if (existing.quantity >= 10) {
+                    toast.error(`You can only add up to 10 of this item to your cart.`);
+                    return prev;
+                }
                 return prev.map(x =>
                     x.id === item.id ? { ...x, quantity: x.quantity + 1 } : x
                 );
@@ -150,9 +148,11 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
 
     const handleIncrementQuantity = () => {
         setCart(prev => {
-            const totalQty = prev.reduce((sum, x) => sum + x.quantity, 0);
-            if (totalQty >= 10) return prev;
             const existing = prev.find(x => x.id === product.id);
+            if (existing && existing.quantity >= 10) {
+                toast.error(`You can only add up to 10 of this item to your cart.`);
+                return prev;
+            }
             if (existing) {
                 return prev.map(x =>
                     x.id === product.id ? { ...x, quantity: x.quantity + 1 } : x
@@ -195,14 +195,6 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
 
     const reviews = product.reviews || [];
 
-    const { ratingCounts, average, total } = getReviewStats(reviews);
-
-    const starRating = parseFloat(average); // use real average like 4.3, 2.7, etc.
-    const fullStars = Math.floor(starRating);
-    const hasHalfStar = starRating - fullStars >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-    const recommendPercent = Math.round((average / 5) * 100);
-
     const [showFullDescription, setShowFullDescription] = useState(true);
 
     const media = reviews.flatMap((r) => r.media || []);
@@ -228,10 +220,6 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
     };
 
     const [activeTab, setActiveTab] = useState('reviews');
-    const handleHelpfulClick = (reviewId, isHelpful) => {
-        // Implement API call or local state update
-        console.log(`${isHelpful ? "Liked" : "Disliked"} review ID: ${reviewId}`);
-    };
 
     const [visibleReviews, setVisibleReviews] = useState(5);
     const [showAll, setShowAll] = useState(false);
@@ -245,6 +233,60 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
             setShowAll(true);
         }
     };
+
+    // Track local review states
+    const [localReviews, setLocalReviews] = useState(() =>
+        reviews.map(r => ({
+            ...r,
+            voted: null,
+            helpful_count: r.helpful_count || 0,
+            unhelpful_count: r.unhelpful_count || 0
+        }))
+    );
+
+    const handleHelpfulClick = (reviewId, isHelpful) => {
+        setLocalReviews(prev =>
+            prev.map(review => {
+                if (review.id !== reviewId) return review;
+
+                // If already voted the same way, undo the vote
+                if (review.voted === (isHelpful ? 'up' : 'down')) {
+                    return {
+                        ...review,
+                        voted: null,
+                        helpful_count: isHelpful ? review.helpful_count - 1 : review.helpful_count,
+                        unhelpful_count: !isHelpful ? review.unhelpful_count - 1 : review.unhelpful_count
+                    };
+                }
+
+                // If changing vote
+                if (review.voted !== null) {
+                    return {
+                        ...review,
+                        voted: isHelpful ? 'up' : 'down',
+                        helpful_count: isHelpful ? review.helpful_count + 1 : review.helpful_count - 1,
+                        unhelpful_count: !isHelpful ? review.unhelpful_count + 1 : review.unhelpful_count - 1
+                    };
+                }
+
+                // New vote
+                return {
+                    ...review,
+                    voted: isHelpful ? 'up' : 'down',
+                    helpful_count: isHelpful ? review.helpful_count + 1 : review.helpful_count,
+                    unhelpful_count: !isHelpful ? review.unhelpful_count + 1 : review.unhelpful_count
+                };
+            })
+        );
+    };
+
+    const { ratingCounts, average, total } = getReviewStats(reviews);
+    const starRating = parseFloat(average);
+    const fullStars = Math.floor(starRating);
+    const hasHalfStar = starRating - fullStars >= 0.5;
+    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+    const recommendPercent = Math.round((average / 5) * 100);
+
 
 
 
@@ -278,33 +320,45 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
                         <h1 className="text-3xl font-extrabold text-gray-900 mb-2">{product.title}</h1>
                         <p className="text-gray-700 mb-2">{product.introduction}</p>
                         <div className="text-2xl font-semibold text-yellow-600 mb-6">
-                             {convertAmount(product.price).toFixed(2)}
+                            {convertAmount(product.price).toFixed(2)}
                             <span className="ml-1">{selectedCurrency.symbol}</span>
                         </div>
 
-
                         {/* Quantity Controls */}
                         <div className="flex items-center mb-6">
-                            <button className="border px-2 py-1" onClick={handleDecrementQuantity} disabled={quantityInCart === 0}>-</button>
+                            <button
+                                className="border px-2 py-1"
+                                onClick={handleDecrementQuantity}
+                                disabled={quantityInCart === 0}
+                            >
+                                -
+                            </button>
                             <span className="px-4">{quantityInCart}</span>
                             <button
                                 className="border px-2 py-1"
                                 onClick={handleIncrementQuantity}
-                                disabled={totalCartQuantity >= 10}
-                            >+</button>
+                                disabled={quantityInCart >= 10}
+                            >
+                                +
+                            </button>
                         </div>
 
-                        {totalCartQuantity >= 10 && (
+                        {quantityInCart >= 10 && (
                             <p className="text-sm text-red-600 mt-2">
-                                Cart limit reached: You can only have a total of 10 items in your cart.
+                                Maximum quantity reached: You can only add up to 10 of this item.
                             </p>
                         )}
 
                         <button
                             onClick={handleAddToCart}
-                            className="w-full bg-green-700 text-white py-2 font-bold uppercase hover:opacity-90"
+                            disabled={quantityInCart >= 10}
+                            className={`w-full bg-green-700 text-white py-2 font-bold uppercase hover:opacity-90 ${
+                                quantityInCart >= 10 ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
                         >
-                            <span className="relative z-20">Add to Cart</span>
+        <span className="relative z-20">
+            {quantityInCart >= 10 ? 'Maximum Reached' : 'Add to Cart'}
+        </span>
                             <span className="absolute inset-0 bg-white transform scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100 z-0" />
                         </button>
                     </div>
@@ -531,10 +585,11 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
                         </div>
                     </div>
                     {/* Tab Content */}
+                    {/* Tab Content */}
                     {activeTab === 'reviews' && (
                         <div className="mt-4 space-y-4">
-                            {reviews.length > 0 ? (
-                                reviews.slice(0, visibleReviews).map((review) => (
+                            {localReviews.length > 0 ? (
+                                localReviews.slice(0, visibleReviews).map((review) => (
                                     <div key={review.id} className="border border-gray-200 rounded-lg p-6 bg-white flex gap-6">
                                         {/* Left Column - User Profile */}
                                         <div className="flex flex-col items-center w-24 flex-shrink-0">
@@ -581,37 +636,33 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
                                                 </div>
                                             )}
 
-                                            {/* Align to right */}
-                                            <div className="mt-2 flex justify-end">
+                                            {/* Helpful buttons section - This is where the new code goes */}
+                                            <div className="mt-2 flex justify-end w-full">
                                                 <div className="flex items-center space-x-4 text-sm text-gray-600">
                                                     <span>Was this helpful?</span>
-
                                                     <button
                                                         onClick={() => handleHelpfulClick(review.id, true)}
-                                                        className="flex items-center space-x-1 hover:text-green-600"
+                                                        className={`flex items-center space-x-1 ${review.voted === 'up' ? 'text-green-600' : 'hover:text-green-600'}`}
                                                     >
                                                         <ThumbsUp className="w-4 h-4" />
-                                                        <span>{review.helpful_count || 0}</span>
+                                                        <span>{review.helpful_count}</span>
                                                     </button>
-
                                                     <button
                                                         onClick={() => handleHelpfulClick(review.id, false)}
-                                                        className="flex items-center space-x-1 hover:text-red-600"
+                                                        className={`flex items-center space-x-1 ${review.voted === 'down' ? 'text-red-600' : 'hover:text-red-600'}`}
                                                     >
                                                         <ThumbsDown className="w-4 h-4" />
-                                                        <span>{review.unhelpful_count || 0}</span>
+                                                        <span>{review.unhelpful_count}</span>
                                                     </button>
                                                 </div>
                                             </div>
                                         </div>
-
-
                                     </div>
                                 ))
                             ) : (
                                 <p className="text-gray-600">No reviews yet. Be the first to write one!</p>
                             )}
-                            {reviews.length > 5 && (
+                            {localReviews.length > 5 && (
                                 <div className="flex justify-center mt-6">
                                     <button
                                         onClick={handleToggleReviews}
@@ -621,8 +672,6 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
                                     </button>
                                 </div>
                             )}
-
-
                         </div>
                     )}
 

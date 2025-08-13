@@ -7,7 +7,8 @@ from django.conf import settings
 
 class User(AbstractUser):
     ROLE_CHOICES = (
-        ('author', 'Author'),
+        ('admin','Admin'),
+        ('staff','Staff'),
         ('viewer', 'Viewer'),
     )
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
