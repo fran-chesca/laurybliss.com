@@ -3,7 +3,8 @@ import {FiArrowLeft, FiChevronDown, FiShoppingCart} from "react-icons/fi";
 import axios from 'axios';
 import { useCurrency } from "./CurrencyContext.jsx";
 import { useCart } from "./CartContext.jsx";
-import { toast } from "react-hot-toast"; // Assuming you're using react-hot-toast
+import { toast } from "react-hot-toast";
+import {Link} from "@inertiajs/react"; // Assuming you're using react-hot-toast
 
 const TestimonialCarousel = () => {
     const [videoData, setVideoData] = useState([]);
@@ -102,7 +103,7 @@ const TestimonialCarousel = () => {
                 {videoData.map((video, index) => (
                     <div
                         key={index}
-                        className="snap-start flex-shrink-0 w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/5 relative bg-white rounded-lg overflow-hidden shadow-sm cursor-pointer"
+                        className="snap-start flex-shrink-0 w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/5 relative bg-white rounded-lg overflow-hidden shadow-sm cursor-pointer hover:border-3 border-green-600"
                         onClick={() => setSelectedVideoIndex(index)}
                     >
                         <video autoPlay loop muted className="w-full h-full object-cover">
@@ -233,12 +234,12 @@ const TestimonialCarousel = () => {
 
                                     {/* Buttons */}
                                     <div className="mt-4 flex items-center space-x-2">
-                                        <a
+                                        <Link
                                             href={`/products/${selectedVideo.slug}`}
                                             className="bg-gray-100 text-black py-2 px-6 rounded hover:bg-gray-200"
                                         >
                                             More info
-                                        </a>
+                                        </Link>
 
                                         <button
                                             className="bg-orange-500 text-white py-2 px-6 rounded hover:bg-orange-600 flex items-center justify-center min-w-[120px]"

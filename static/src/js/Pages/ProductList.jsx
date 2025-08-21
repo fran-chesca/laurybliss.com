@@ -23,7 +23,7 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
         if (activeCategories.length > 0) {
             setFilters({
                 categories: activeCategories,
-                priceRange: [0, 1000000]
+                priceRange: [0, 100000]
             });
         }
     }, [activeCategories, setFilters]);

@@ -56,81 +56,163 @@ export default function Support() {
         <UserLayout>
             <Head title="Support" />
 
-            <div className="flex min-h-screen bg-gray-100 pt-6">
+            <div className="flex min-h-screen bg-gray-50 pt-8">
                 <div className="max-w-6xl mx-auto w-full grid grid-cols-4 gap-6 px-4">
-                    {/* Left column: conversations & create button */}
-                    <div className="col-span-1 bg-white rounded p-4 shadow">
-                        <h3 className="text-lg font-semibold mb-3">Conversations</h3>
+                    {/* Left column: Conversations & New Conversation Form */}
+                    <div className="col-span-1 bg-white rounded-2xl shadow-lg p-5 border border-gray-100">
+                        <h3 className="text-lg font-bold mb-4 text-gray-800">Conversations</h3>
 
-                        <div className="space-y-3 max-h-[60vh] overflow-y-auto">
-                            {conversations.length === 0 && <p className="text-sm text-gray-500">You have no conversations yet.</p>}
+                        {/* Conversation list */}
+                        <div className="space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                            {conversations.length === 0 && (
+                                <p className="text-sm text-gray-500 text-center py-4">
+                                    You have no conversations yet.
+                                </p>
+                            )}
                             {conversations.map(conv => (
                                 <button
                                     key={conv.id}
                                     onClick={() => setSelectedId(conv.id)}
-                                    className={`w-full text-left p-3 rounded ${conv.id === selectedId ? 'bg-green-50 border border-green-200' : 'hover:bg-gray-50'}`}
+                                    className={`w-full text-left p-4 rounded-xl transition-all duration-200 flex justify-between items-start ${
+                                        conv.id === selectedId
+                                            ? 'bg-orange-50 border border-orange-300'
+                                            : 'hover:bg-gray-100'
+                                    }`}
                                 >
-                                    <div className="flex justify-between">
-                                        <div>
-                                            <div className="font-medium">{conv.subject}</div>
-                                            <div className="text-xs text-gray-500">{conv.messages.length ? conv.messages[conv.messages.length - 1].created_at.split('T')[0] : ''}</div>
+                                    <div>
+                                        <div className="font-semibold text-gray-800">{conv.subject}</div>
+                                        <div className="text-xs text-gray-500 mt-1">
+                                            {conv.messages.length
+                                                ? conv.messages[conv.messages.length - 1].created_at.split('T')[0]
+                                                : ''}
                                         </div>
-                                        <div className="text-xs text-gray-400">{conv.status}</div>
                                     </div>
+                                    <div className="text-xs text-gray-400">{conv.status}</div>
                                 </button>
                             ))}
                         </div>
 
-                        {/* New conversation form */}
-                        <div className="mt-6">
-                            <h4 className="font-semibold mb-2">New message</h4>
-                            <form onSubmit={createConversation} className="space-y-2">
-                                <input type="text" placeholder="Subject" className="w-full border p-2 rounded" value={newData.subject} onChange={e => setNewData('subject', e.target.value)} />
-                                {errorsNew.subject && <p className="text-red-500 text-sm">{errorsNew.subject}</p>}
-                                <textarea placeholder="Message" className="w-full border p-2 rounded" value={newData.message} onChange={e => setNewData('message', e.target.value)} />
-                                {errorsNew.message && <p className="text-red-500 text-sm">{errorsNew.message}</p>}
-                                <button type="submit" disabled={processingNew} className="mt-2 w-full bg-blue-600 text-white px-3 py-2 rounded">Send</button>
+                        {/* New Conversation Form */}
+                        <div className="mt-6 pt-4 border-t border-gray-200">
+                            <h4 className="font-semibold mb-3 text-gray-700">Start a New Conversation</h4>
+                            <form onSubmit={createConversation} className="space-y-3">
+                                <input
+                                    type="text"
+                                    placeholder="Subject"
+                                    className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-orange-400 focus:outline-none"
+                                    value={newData.subject}
+                                    onChange={e => setNewData('subject', e.target.value)}
+                                />
+                                {errorsNew.subject && (
+                                    <p className="text-red-500 text-sm">{errorsNew.subject}</p>
+                                )}
+                                <textarea
+                                    placeholder="Message"
+                                    className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-orange-400 focus:outline-none"
+                                    rows="4"
+                                    value={newData.message}
+                                    onChange={e => setNewData('message', e.target.value)}
+                                />
+                                {errorsNew.message && (
+                                    <p className="text-red-500 text-sm">{errorsNew.message}</p>
+                                )}
+                                <button
+                                    type="submit"
+                                    disabled={processingNew}
+                                    className="w-full bg-orange-500 hover:bg-orange-400 text-white font-medium px-4 py-2 rounded-xl shadow-md transition-all"
+                                >
+                                    Send
+                                </button>
                             </form>
                         </div>
                     </div>
 
-                    {/* Right column: messages */}
-                    <div className="col-span-3 bg-white rounded p-4 shadow flex flex-col">
-                        <div className="mb-4">
-                            <h2 className="text-xl font-semibold">{selectedConv ? selectedConv.subject : 'Select a conversation'}</h2>
-                            <p className="text-sm text-gray-500">{selectedConv ? `Status: ${selectedConv.status}` : ''}</p>
+                    {/* Right column: Messages */}
+                    <div className="col-span-3 bg-white rounded-2xl shadow-lg p-6 flex flex-col border border-gray-100">
+                        {/* Header */}
+                        <div className="mb-4 pb-4 border-b border-gray-200">
+                            <h2 className="text-2xl font-semibold text-gray-800">
+                                {selectedConv ? selectedConv.subject : 'Select a conversation'}
+                            </h2>
+                            <p className="text-sm text-gray-500 mt-1">
+                                {selectedConv ? `Status: ${selectedConv.status}` : ''}
+                            </p>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto space-y-4 pb-4">
-                            {!selectedConv && <p className="text-sm text-gray-500">Choose a conversation to view messages.</p>}
+                        {/* Messages Area */}
+                        <div className="flex-1 overflow-y-auto space-y-4 pb-6 bg-gray-50 rounded-xl p-4">
+                            {!selectedConv && (
+                                <p className="text-sm text-gray-500 text-center py-6">
+                                    Choose a conversation to view messages.
+                                </p>
+                            )}
 
-                            {selectedConv && selectedConv.messages.length === 0 && <p className="text-sm text-gray-500">No messages yet.</p>}
+                            {selectedConv && selectedConv.messages.length === 0 && (
+                                <p className="text-sm text-gray-500 text-center py-6">
+                                    No messages yet.
+                                </p>
+                            )}
 
-                            {selectedConv && selectedConv.messages.map(msg => (
-                                <div key={msg.id} className={`p-3 rounded ${msg.sender_role === 'user' ? 'bg-gray-50 self-start' : 'bg-green-50 self-end'}`}>
-                                    <div className="text-sm text-gray-700 whitespace-pre-wrap">{msg.body}</div>
-                                    <div className="text-xs text-gray-400 mt-1">{msg.sender_role === 'user' ? (msg.sender_username || 'You') : 'Admin'} • {msg.created_at.split('T')[0] } {msg.created_at.split('T')[1].split('.')[0]}</div>
-                                </div>
-                            ))}
+                            {selectedConv &&
+                                selectedConv.messages.map(msg => (
+                                    <div
+                                        key={msg.id}
+                                        className={`max-w-xl p-4 rounded-xl shadow-sm ${
+                                            msg.sender_role === 'user'
+                                                ? 'bg-white border border-gray-100 self-start'
+                                                : 'bg-orange-50 self-end ml-auto'
+                                        }`}
+                                    >
+                                        <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+                                            {msg.body}
+                                        </div>
+                                        <div className="text-xs text-gray-400 mt-2">
+                                            {msg.sender_role === 'user'
+                                                ? msg.sender_username || 'You'
+                                                : 'Admin'}{' '}
+                                            • {msg.created_at.split('T')[0]}{' '}
+                                            {msg.created_at.split('T')[1].split('.')[0]}
+                                        </div>
+                                    </div>
+                                ))}
                         </div>
 
                         {/* Reply form */}
                         {selectedConv && (
-                            <div className="mt-4 border-t pt-4">
-                                <form onSubmit={replyConversation} className="flex gap-2">
+                            <div className="mt-4 pt-4 border-t border-gray-200">
+                                <form onSubmit={replyConversation} className="flex gap-3">
                                     <input type="hidden" name="conversation_id" value={selectedId} />
-                                    <input placeholder="Write a reply..." className="flex-1 border p-2 rounded" value={replyData.message} onChange={e => setReplyData('message', e.target.value)} />
-                                    <button type="submit" disabled={processingReply} className="bg-blue-600 text-white px-4 py-2 rounded">Reply</button>
+                                    <input
+                                        placeholder="Write a reply..."
+                                        className="flex-1 border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-orange-400 focus:outline-none"
+                                        value={replyData.message}
+                                        onChange={e => setReplyData('message', e.target.value)}
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={processingReply}
+                                        className="bg-orange-500 hover:bg-orange-400 text-white px-6 py-2 rounded-xl font-medium shadow-md transition-all"
+                                    >
+                                        Reply
+                                    </button>
                                 </form>
                             </div>
                         )}
                     </div>
                 </div>
 
-                {/* Inline flash */}
-                <div className="fixed top-6 right-6">
-                    {flash?.success && <div className="bg-green-100 text-green-800 p-2 rounded mb-2">{flash.success}</div>}
-                    {flash?.error && <div className="bg-red-100 text-red-800 p-2 rounded mb-2">{flash.error}</div>}
+                {/* Inline Flash Messages */}
+                <div className="fixed top-6 right-6 space-y-2 z-50">
+                    {flash?.success && (
+                        <div className="bg-green-100 text-green-800 p-3 rounded-lg shadow-md">
+                            {flash.success}
+                        </div>
+                    )}
+                    {flash?.error && (
+                        <div className="bg-red-100 text-red-800 p-3 rounded-lg shadow-md">
+                            {flash.error}
+                        </div>
+                    )}
                 </div>
             </div>
         </UserLayout>

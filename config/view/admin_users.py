@@ -295,7 +295,10 @@ def support_admin_view(request):
     """
     convs_qs = SupportConversation.objects.select_related('user').prefetch_related('messages__sender').order_by('-last_activity_at')
     convs = [_serialize_conversation_for_admin(c) for c in convs_qs]
-    return render(request, "Admin/AdminSupport", props={"conversations": convs})
+    return render(request, "Admin/AdminSupport",
+                  props={"conversations": convs,
+                         "flash": request.session.pop('flash', None)}
+                  )
 
 @staff_member_required
 @require_http_methods(["POST"])
@@ -313,7 +316,7 @@ def support_admin_reply(request, conv_id):
         # Re-render admin list with error flash
         convs_qs = SupportConversation.objects.select_related('user').prefetch_related('messages__sender').order_by('-last_activity_at')
         convs = [_serialize_conversation_for_admin(c) for c in convs_qs]
-        return render(request, "Admin/AdminSupport", props={"conversations": convs, "flash": {"error": "Message body is required."}})
+        return render(request, "Admin/AdminSupport", props={"conversations": convs, "flash": {"error": "Message cannot be empty."}})
 
     # Create message
     msg = SupportMessage.objects.create(
@@ -341,4 +344,4 @@ def support_admin_reply(request, conv_id):
     # Re-render admin page with success flash and updated conversations
     convs_qs = SupportConversation.objects.select_related('user').prefetch_related('messages__sender').order_by('-last_activity_at')
     convs = [_serialize_conversation_for_admin(c) for c in convs_qs]
-    return render(request, "Admin/AdminSupport", props={"conversations": convs, "flash": {"success": "Reply posted."}})
+    return render(request, "Admin/AdminSupport", props={"conversations": convs, "flash": {"success": "Message sent."}})

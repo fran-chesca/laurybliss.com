@@ -2,6 +2,7 @@
 import json
 from django.utils.deprecation import MiddlewareMixin
 from allauth.account.models import EmailAddress
+from django.contrib import messages
 
 # import the share helper from the inertia adapter you installed.
 # inertia-django exposes `share` at `inertia.share`
@@ -68,3 +69,7 @@ class InertiaUserMiddleware(MiddlewareMixin):
         except Exception:
             pass
         return response
+
+
+
+

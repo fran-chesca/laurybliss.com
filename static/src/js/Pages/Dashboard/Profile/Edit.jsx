@@ -212,13 +212,14 @@ export default function Edit({ onNavigate }) {
                                 >
                                     {processing ? 'Enregistrement...' : 'Enregistrer'}
                                 </button>
-                                <button
+                                <Link
                                     type="button"
-                                    onClick={() => onNavigate?.('profile')}
+                                    href="/users/profile"
+
                                     className="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
                                 >
                                     Annuler
-                                </button>
+                                </Link>
                             </div>
                         </form>
                     </div>

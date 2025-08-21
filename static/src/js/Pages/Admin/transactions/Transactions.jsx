@@ -194,7 +194,7 @@ export default function Transactions() {
                 </select>
 
                 <div className="flex gap-2">
-                    <button onClick={applyFilters} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Apply Filters</button>
+                    <button onClick={applyFilters} className="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-700">Apply Filters</button>
                     <button onClick={() => { setSearch(''); setStatusFilter(''); setSort('recent'); router.get('/admin/transactions', { page: 1 }, { preserveState: false }); }} className="bg-gray-200 px-4 py-2 rounded">Clear</button>
                 </div>
             </div>
@@ -227,15 +227,15 @@ export default function Transactions() {
                                     <option value="delivered">Delivered</option>
                                     <option value="cancelled">Cancelled</option>
                                 </select>
-                                <button onClick={() => handleSaveStatus(tx.id)} disabled={saving[tx.id] || !canUpdateStatus} className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 text-xs disabled:opacity-50">
+                                <button onClick={() => handleSaveStatus(tx.id)} disabled={saving[tx.id] || !canUpdateStatus} className="bg-orange-500 cursor-pointer text-white px-3 py-1 rounded hover:bg-orange-300 text-xs disabled:opacity-50">
                                     {saving[tx.id] ? 'Saving…' : 'Save'}
                                 </button>
                             </td>
                             <td className="px-4 py-2 uppercase">{tx.payment_method}</td>
                             <td className="px-4 py-2 text-gray-500">{tx.created_at}</td>
                             <td className="px-4 py-2 space-x-2">
-                                <Link href={`/admin/transactions/${tx.id}/`} className="text-blue-600">View</Link>
-                                {canDelete && <button onClick={() => handleDelete(tx.id)} className="text-red-600" disabled={deleting[tx.id]}>{deleting[tx.id] ? 'Deleting…' : 'Delete'}</button>}
+                                <Link href={`/admin/transactions/${tx.id}/`} className="bg-green-500 text-white px-2 py-1 cursor-pointer rounded ml-2">View</Link>
+                                {canDelete && <button onClick={() => handleDelete(tx.id)} className="bg-red-500 text-white px-2 py-1 cursor-pointer rounded ml-2" disabled={deleting[tx.id]}>{deleting[tx.id] ? 'Deleting…' : 'Delete'}</button>}
                             </td>
                         </tr>
                     ))}

@@ -684,6 +684,7 @@ export default function Home({ setIsCartOpen, isCartOpen, categories }) {
             </section>
 
             <section className="mt-2 max-w-7xl mx-auto px-4 mb-20"><BrandStorySection /></section>
+
         </>
     );
 }

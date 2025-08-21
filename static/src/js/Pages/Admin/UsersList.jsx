@@ -90,7 +90,7 @@ export default function UsersList() {
                     {currentUser.is_superuser && (
                         <Link
                             href="/admin/user/create"
-                            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                            className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-300"
                         >
                             Create Admin/Staff
                         </Link>
@@ -107,7 +107,7 @@ export default function UsersList() {
                             onChange={(e) => setSearch(e.target.value)}
                             className="flex-1 border px-3 py-2 rounded"
                         />
-                        <button type="submit" className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+                        <button type="submit" className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-300 cursor-pointer">
                             Search
                         </button>
                         <button
@@ -116,7 +116,7 @@ export default function UsersList() {
                                 setSearch('');
                                 router.get('/admin/user', { page: 1 }, { preserveState: true, replace: true });
                             }}
-                            className="bg-gray-200 px-3 py-2 rounded"
+                            className="bg-gray-200 px-3 cursor-pointer py-2 rounded"
                         >
                             Clear
                         </button>

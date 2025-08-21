@@ -185,6 +185,12 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
         }
     }, [url]);
 
+    useEffect(() => {
+        // Close currency dropdown whenever the page URL changes
+        setIsCurrencyOpen(false);
+    }, [url]);
+
+
     // Track products page status for real-time updates
     const [isShopPage, setIsShopPage] = useState(false);
     const isShopPageRef = useRef(false);
@@ -343,8 +349,6 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
         setSelected(null);
     };
 
-    // Sort and filter handlers
-    const handleSortChange = e => setSortOption(e.target.value);
     const handleFilterChange = updated => {
         setFilters(updated);
         router.get(
@@ -398,6 +402,13 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
     const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
     const [searchTimeout, setSearchTimeout] = useState(null); // For debouncing
 
+    const isAdminOrStaff =
+        clientAuth?.user?.is_staff ||
+        clientAuth?.user?.is_superuser ||
+        clientAuth?.user?.role === 'admin'; // keep role-check if you use it
+
+    const dashboardHref = isAdminOrStaff ? '/admin/dashboard/' : '/dashboard/';
+
     // ----------------------------
     // Render
     // ----------------------------
@@ -431,14 +442,14 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                                 {query && (
                                     <button
                                         onClick={handleClearSearch}
-                                        className="p-2 text-gray-500 hover:text-gray-700"
+                                        className="p-2 text-gray-500 hover:text-gray-700 cursor-pointer"
                                     >
                                         <FaTimes className="text-sm" />
                                     </button>
                                 )}
                                 <button
                                     onClick={handleSearch}
-                                    className="bg-yellow-600 text-white px-4 py-2"
+                                    className="bg-yellow-600 text-white px-4 py-2 cursor-pointer"
                                 >
                                     <FaSearch />
                                 </button>
@@ -489,16 +500,16 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                 </button>
 
                 <div className="flex-shrink-0 md:mx-0 mx-auto">
-                    <a href="/" className="block">
+                    <Link href="/" className="block">
                         <img src="/static/images/Fichier 11-8.png" alt="LAURYBLISS Logo" className="h-15 w-auto" />
-                    </a>
+                    </Link>
                 </div>
 
                 {/* Mobile Icons */}
                 <div className="flex items-center space-x-8 md:hidden">
                     <button
                         onClick={() => setIsMobileSearchOpen(true)}
-                        className="text-gray-700 hover:text-black"
+                        className="text-gray-700 hover:text-black cursor-pointer"
                     >
                         <FaSearch className="text-xl" />
                     </button>
@@ -514,11 +525,11 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                                 </div>
                             </button>
                         ) : (
-                            <a href="/accounts/login/" className="hover:text-gray-700">
+                            <Link href="/accounts/login/" className="hover:text-gray-700">
                                 <div className="w-8 h-8 rounded-full border border-green-500 flex items-center justify-center cursor-pointer transition">
                                     <FiUser className="text-green-500 text-lg" />
                                 </div>
-                            </a>
+                            </Link>
                         )}
                     </div>
 
@@ -604,14 +615,14 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                                 {query && (
                                     <button
                                         onClick={handleClearSearch}
-                                        className="p-2 text-gray-500 hover:text-gray-700"
+                                        className="p-2 text-gray-500 hover:text-gray-700 cursor-pointer"
                                     >
                                         <FaTimes className="text-sm" />
                                     </button>
                                 )}
                                 <button
                                     onClick={handleSearch}
-                                    className="bg-yellow-600 text-white px-5 py-2 flex items-center gap-2"
+                                    className="bg-yellow-600 text-white px-5 py-2 flex items-center gap-2 cursor-pointer"
                                 >
                                     <FaSearch />
                                     <span className="hidden sm:inline">Search</span>
@@ -657,10 +668,10 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                                 { label: "Contact", href: "/contact" },
                             ].map((link, idx) => (
                                 <li key={idx}>
-                                    <a href={link.href} className={`relative group text-lg text-gray-700 hover:text-green-700 transition-colors duration-300 ${linkTextColor}`}>
+                                    <Link href={link.href} className={`relative group text-lg text-gray-700 hover:text-green-700 transition-colors duration-300 ${linkTextColor}`}>
                                         {link.label}
                                         <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-green-700 transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -669,7 +680,7 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                     {/* Desktop icons */}
                     <div className="flex ms-auto items-center space-x-8">
                         <div className="relative" ref={currencyRef}>
-                            <button onClick={() => setIsCurrencyOpen(!isCurrencyOpen)} className={`flex items-center hover:opacity-70 ${linkTextColor}`}>
+                            <button onClick={() => setIsCurrencyOpen(!isCurrencyOpen)} className={`flex items-center hover:opacity-70 cursor-pointer ${linkTextColor}`}>
                                 <img src={selectedCurrency.icon} alt={selectedCurrency.country} className="w-4 h-4 mr-2 object-cover" />
                                 <span>{selectedCurrency.code} {selectedCurrency.symbol}</span>
                                 <i className="fas fa-chevron-down ml-1" />
@@ -677,7 +688,7 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                             {isCurrencyOpen && (
                                 <div className="absolute right-0 mt-2 w-68 bg-white shadow-lg z-40 text-black max-h-[360px] overflow-y-auto border border-gray-300">
                                     {currencies.map(currency => (
-                                        <button key={currency.code} className="flex items-center w-full px-3 py-2 hover:bg-gray-100"
+                                        <button key={currency.code} className="flex items-center w-full px-3 py-2 hover:bg-gray-100 cursor-pointer"
                                                 onClick={() => {
                                                     setSelectedCurrency(currency);
                                                     setIsCurrencyOpen(false);
@@ -704,24 +715,30 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                                     </div>
                                 </button>
                             ) : (
-                                <a href="/accounts/login/" className="hover:text-gray-700">
+                                <Link href="/accounts/login/" className="hover:text-gray-700">
                                     <div className="w-10 h-10 rounded-full border border-green-500 flex items-center justify-center cursor-pointer transition">
                                         <FiUser className="text-green-500 text-xl" />
                                     </div>
-                                </a>
+                                </Link>
                             )}
 
                             {userOpen && clientAuth?.user && (
                                 <ul className="absolute right-2 mt-2 w-48 bg-white shadow-lg z-40 text-black max-h-[360px] overflow-y-auto border border-gray-300">
                                     <li>
-                                        <Link href="/dashboard/" className="block px-4 py-2 hover:bg-gray-100">My Dashboard</Link>
+                                        <Link href={dashboardHref} className="block px-4 py-2 hover:bg-gray-100">
+                                            My Dashboard
+                                        </Link>
                                     </li>
                                     <li className="border-t border-gray-300">
-                                        <a href="/accounts/logout/" className="block px-4 py-2 hover:bg-gray-100 flex items-center">
+                                        <Link
+                                            href="/accounts/logout/"
+                                            className="block px-4 py-2 hover:bg-gray-100 flex items-center"
+                                        >
                                             <div className="w-8 h-8 rounded-full border border-green-500 flex items-center justify-center cursor-pointer transition">
                                                 <FiUser className="text-green-500 text-xl space-x-2" />
-                                            </div> Logout
-                                        </a>
+                                            </div>
+                                            Logout
+                                        </Link>
                                     </li>
                                 </ul>
                             )}
@@ -773,7 +790,7 @@ const Navbar = ({ setIsCartOpen, isCartHovered, setIsCartHovered }) => {
                 <div className="fixed top-[78px] w-full z-30 border-t border-b border-gray-300">
                     <ShopToolbar
                         sortOption={sortOption}
-                        onSortChange={handleSortChange}
+                        onSortChange={(value) => setSortOption(value)} // <-- handle function here
                         onFilterChange={handleFilterChange}
                         onLayoutChange={setLayout}
                         categories={categories}

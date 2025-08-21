@@ -60,7 +60,7 @@ export default function ProductVideoCreate({ products }) {
                     className="w-full border p-2"
                 />
 
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2">
+                <button type="submit" className="bg-green-500 text-white cursor-pointer px-4 py-2">
                     Save Video
                 </button>
             </form>

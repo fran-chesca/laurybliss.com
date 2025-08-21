@@ -267,7 +267,6 @@ def checkout(request):
     return render(request, 'CheckoutSection')
 
 
-@staff_member_required
 def admin_dashboard(request):
     require_staff(request.user)
 

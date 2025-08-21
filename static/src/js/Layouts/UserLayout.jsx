@@ -20,6 +20,7 @@ const NAV_SECTIONS = [
     {
         title: 'Overview',
         links: [
+
             { label: 'Profile', href: '/users/profile', icon: Users },
             { label: 'Mes commandes', href: '/users/orders', icon: NotepadText },
             { label: 'Liste de souhaits', href: '/users/wishlist', icon: Heart },
@@ -27,6 +28,7 @@ const NAV_SECTIONS = [
             { label: 'Boîte de réception', href: '/users/support/', icon: Mail },
             { label: 'Assistant IA', href: '/users/assistant', icon: Bot },
             { label: 'Avis et commentaires', href: '/users/comments', icon: MessageCircle },
+
         ],
     },
 ]
@@ -164,6 +166,9 @@ export default function UserLayout({ children, user }) {
                                         badgeCount={link.href === '/users/support/' ? supportUnread : 0}
                                     />
                                 ))}
+                            </div>
+                            <div className='mt-4 text-center text-[#2f365f] text-lg font-bold'>
+                                <Link href="/" className='hover:underline text-[#2f365f]'>Back to Home</Link>
                             </div>
                         </div>
                     ))}

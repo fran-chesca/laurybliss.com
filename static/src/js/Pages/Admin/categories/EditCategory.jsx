@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router,Link } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
 
 export default function EditCategory({ category, parents }) {
@@ -52,8 +52,13 @@ export default function EditCategory({ category, parents }) {
                         <img src={category.category_image} alt={form.name} className="w-20 h-20 mt-2 rounded" />
                     )}
                 </div>
-                <button type="submit" className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+                <button type="submit" className="bg-orange-500 text-white px-4 py-2 mx-2 rounded hover:bg-orange-600">
                     Update Category
+                </button>
+                <button>
+                    <Link href={`/admin/categories/`} className="text-gray-500 bg-green-500 px-4 py-2 rounded hover:underline">
+                        Cancel
+                    </Link>
                 </button>
             </form>
         </AdminLayout>

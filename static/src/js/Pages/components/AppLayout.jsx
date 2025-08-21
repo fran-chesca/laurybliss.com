@@ -7,8 +7,11 @@ import ShopSidebar from './ShopSidebar.jsx';
 import CartSidebar from './CartSidebar.jsx';
 import { Toaster } from 'react-hot-toast';
 import { useCart } from './CartContext.jsx';
-import {FilterProvider} from "./FilterContext.jsx";
+import GlobalLoadingProvider from './GlobalLoadingProvider.jsx';
+import FlashHandler from './FlashHandler.jsx';
 
+
+import {FilterProvider} from "./FilterContext.jsx";
 export default function AppLayout({ children }) {
     const pageProps = usePage().props;
     console.log('All props:', pageProps);  // Debug all props
@@ -96,6 +99,7 @@ export default function AppLayout({ children }) {
         /^\/admin\/product-groups$/,
         /^\/admin\/product-groups\/create$/,
         /^\/admin\/product-groups\/\d+\/detail$/,
+        /^\/admin\/product-groups\/\d+\/edit$/,
 
 
         //accounts
@@ -154,38 +158,45 @@ export default function AppLayout({ children }) {
     const handleRemoveFromCart = (id) => {
         setCart((prev) => prev.filter((item) => item.id !== id));
     };
+    const { flash } = usePage().props;
+
 
 
     return (
-        <FilterProvider>
-            {!shouldHideLayout && (
-                <Navbar auth={authUser} setIsCartOpen={setIsCartOpen} />
-            )}
+        <>
+            <GlobalLoadingProvider>
+                <FilterProvider>
+                        {!shouldHideLayout && (
+                            <Navbar auth={authUser} setIsCartOpen={setIsCartOpen} />
+                        )}
 
-            <Toaster position="top-center" />
+                        <Toaster position="top-center" />
 
-            <main className="bg-gray-50 min-h-screen overflow-x-clip">
-                {React.cloneElement(children, { isCartOpen, setIsCartOpen })}
-            </main>
+                        <main className="bg-gray-50 min-h-screen overflow-x-clip">
+                            {React.cloneElement(children, { isCartOpen, setIsCartOpen })}
+                        </main>
 
-            {!shouldHideLayout && <Footer />}
+                        {!shouldHideLayout && <Footer />}
 
-            {isCartOpen &&
-                (cart.length > 0 ? (
-                    <ShopSidebar
-                        isOpen={isCartOpen}
-                        onClose={() => setIsCartOpen(false)}
-                        cart={cart}
-                        setCart={setCart}
-                        handleRemoveFromCart={handleRemoveFromCart}
-                    />
-                ) : (
-                    <CartSidebar
-                        isOpen={isCartOpen}
-                        onClose={() => setIsCartOpen(false)}
-                        filteredProducts={filteredProducts}
-                    />
-                ))}
-        </FilterProvider>
+                        {isCartOpen &&
+                            (cart.length > 0 ? (
+                                <ShopSidebar
+                                    isOpen={isCartOpen}
+                                    onClose={() => setIsCartOpen(false)}
+                                    cart={cart}
+                                    setCart={setCart}
+                                    handleRemoveFromCart={handleRemoveFromCart}
+                                />
+                            ) : (
+                                <CartSidebar
+                                    isOpen={isCartOpen}
+                                    onClose={() => setIsCartOpen(false)}
+                                    filteredProducts={filteredProducts}
+                                />
+                            ))}
+                    </FilterProvider>
+            </GlobalLoadingProvider>
+
+        </>
     );
 }

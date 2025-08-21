@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { router, usePage } from "@inertiajs/react";
+import { router, usePage,Link } from "@inertiajs/react";
 import AdminLayout from "../../../Layouts/AdminLayout.jsx";
 import { FaSearch } from "react-icons/fa";
 
@@ -33,9 +33,9 @@ export default function Products() {
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-3xl font-bold text-[#2f365f]">Products</h1>
                 { (auth?.user?.is_superuser || auth?.user?.role === 'admin') && (
-                    <a href="/admin/products/create" className="bg-orange-500 text-white px-4 py-2 rounded shadow">
-                        ➕ Add Product
-                    </a>
+                    <Link href="/admin/products/create" className="bg-orange-500 text-white px-4 py-2 rounded shadow">
+                        + Add Product
+                    </Link>
                 )}
             </div>
 
@@ -72,7 +72,7 @@ export default function Products() {
                     <option value="single">Single Product</option>
                     <option value="grouped">Grouped Product</option>
                 </select>
-                <button onClick={applyFilters} className="bg-blue-600 text-white px-4 py-2 rounded">
+                <button onClick={applyFilters} className="bg-green-500 text-white px-4 py-2 rounded">
                     Apply Filters
                 </button>
             </div>
@@ -85,7 +85,6 @@ export default function Products() {
 
                         <th className="px-4 py-2">ID</th>
                         <th className="px-4 py-2">Title</th>
-                        <th className="px-4 py-2">Slug</th>
                         <th className="px-4 py-2">Description</th>
                         <th className="px-4 py-2">Price</th>
                         <th className="px-4 py-2">Original Price</th>
@@ -110,7 +109,6 @@ export default function Products() {
 
                             <td className="px-4 py-2">{p.id}</td>
                             <td className="px-4 py-2">{p.title}</td>
-                            <td className="px-4 py-2">{p.slug}</td>
                             <td className="px-4 py-2">{p.description.slice(0, 50)}...</td>
                             <td className="px-4 py-2">${p.price}</td>
                             <td className="px-4 py-2">{p.original_price ? `$${p.original_price}` : "-"}</td>
@@ -120,14 +118,14 @@ export default function Products() {
                             <td className="px-4 py-2">{p.type}</td>
                             <td className="px-4 py-2">{p.category}</td>
                             <td className="px-4 py-2 space-x-2">
-                                <a href={`/admin/products/${p.id}/detail`} className="text-green-600 hover:underline">
+                                <Link href={`/admin/products/${p.id}/detail`} className="text-green-600  hover:underline">
                                     View
-                                </a>
-                                <a href={`/admin/products/${p.id}/edit`} className="text-blue-600 hover:underline">
+                                </Link>
+                                <Link href={`/admin/products/${p.id}/edit`} className="bg-orange-500 text-white px-2 py-1 rounded ml-2">
                                     Edit
-                                </a>
+                                </Link>
                                 { (auth?.user?.is_superuser || auth?.user?.role === 'admin') && (
-                                    <button onClick={() => confirm("Are you sure?") && router.delete(`/admin/products/${p.id}/delete/`)} className="text-red-600 hover:underline">
+                                    <button onClick={() => confirm("Are you sure?") && router.delete(`/admin/products/${p.id}/delete/`)} className="text-red-600 cursor-pointer hover:underline">
                                         Delete
                                     </button>
                                 )}

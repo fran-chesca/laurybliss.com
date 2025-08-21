@@ -6,11 +6,11 @@ import AdminLayout from '../../../Layouts/AdminLayout.jsx';
 export default function ProductVideoList({ videos }) {
     return (
         <AdminLayout title="Product Videos">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold">Product Videos</h1>
-                <a href="/admin/product-videos/create/" className="bg-blue-600 text-white px-4 py-2">
-                    Add Video
-                </a>
+                <Link href="/admin/product-videos/create/" className="bg-orange-500 text-white px-4 py-2">
+                    + Add Video
+                </Link>
             </div>
             <table className="min-w-full border">
                 <thead>
@@ -34,7 +34,7 @@ export default function ProductVideoList({ videos }) {
                         <td className="p-2 border">
                             <Link
                                 href={`/admin/product-videos/${v.id}/edit/`}
-                                className="bg-yellow-500 text-white px-3 py-1 mr-2"
+                                className="bg-green-500 text-white cursor-pointer px-3 py-1 mr-2"
                             >
                                 Edit
                             </Link>

@@ -1,7 +1,7 @@
 // resources/js/Pages/ShopSection.jsx
 
 import React from 'react';
-import { Link, Head, usePage } from '@inertiajs/react';
+import { Link, Head, usePage, router } from '@inertiajs/react';
 import { useCart } from "./CartContext.jsx";
 import { useCurrency } from './CurrencyContext.jsx';
 
@@ -15,7 +15,9 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
     } = useCart();
 
     const { selectedCurrency, convertAmount } = useCurrency();
-    const { url, productsByCategory = {}, relatedProducts = [] } = usePage().props;
+
+    // include auth from page props for login checks
+    const { url, productsByCategory = {}, relatedProducts = [], auth } = usePage().props;
 
     if (url === '/checkout' || !isOpen) return null;
 
@@ -97,6 +99,19 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
         });
     };
 
+    // Checkout click handler: if not authenticated redirect to login with `next`
+    const handleCheckoutClick = (e) => {
+        e.preventDefault();
+        // if not logged in, redirect to login page with next param
+        if (!auth || !auth.user) {
+            const currentUrl = window.location.pathname + window.location.search;
+            router.visit(`/accounts/login?next=${encodeURIComponent(currentUrl)}`);
+            return;
+        }
+        // otherwise go to checkout
+        router.visit('/checkout');
+    };
+
     return (
         <>
             <Head title="Your Cart" />
@@ -123,9 +138,7 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                                 {subtotal < freeShippingThreshold
                                     ? `YOU ARE ${convertAmount(
                                         calculateAmountRemainingForFreeShipping()
-                                    ).toFixed(2)} ${
-                                        selectedCurrency.symbol
-                                    } AWAY FROM FREE SHIPPING!`
+                                    ).toFixed(2)} ${selectedCurrency.symbol} AWAY FROM FREE SHIPPING!`
                                     : 'CONGRATS! YOU HAVE UNLOCKED FREE SHIPPING!'}
                             </h3>
                             <div className="mt-2 flex items-center justify-center">
@@ -294,12 +307,16 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                                 Apply
                             </button>
                         </div>
-                        <Link href="/checkout">
-                            <button className="bg-green-700 text-white py-3 px-6 text-xl font-bold hover:bg-green-700 w-full flex items-center justify-center mb-3">
-                                <i className="fas fa-lock mr-2"></i>
-                                CHECKOUT • {selectedCurrency.symbol} {convertedSubtotal.toFixed(2)}
-                            </button>
-                        </Link>
+
+                        {/* NOTE: replaced Link with an auth-checking handler */}
+                        <button
+                            onClick={handleCheckoutClick}
+                            className="bg-green-700 text-white py-3 px-6 text-xl font-bold hover:bg-green-700 w-full flex items-center justify-center mb-3"
+                        >
+                            <i className="fas fa-lock mr-2"></i>
+                            CHECKOUT • {selectedCurrency.symbol} {convertedSubtotal.toFixed(2)}
+                        </button>
+
                         <Link href="/products">
                             <button className="underline w-full text-center">
                                 CONTINUE SHOPPING

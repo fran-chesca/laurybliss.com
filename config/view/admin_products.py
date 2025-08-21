@@ -60,11 +60,9 @@ class ProductEditView(View):
                 "original_price": float(product.original_price) if product.original_price else '',
                 "stock_quantity": product.stock_quantity,
                 "category": product.category.id if product.category else '',
-                "seller": product.seller.id if product.seller else '',
             },
             "categories": list(categories),
             "groups": list(groups),
-            "sellers": sellers,
             # info for client-side UI
             "auth": {
                 "user": {
@@ -231,7 +229,6 @@ def product_list_view(request):
         {
             "id": p.id,
             "title": p.title,
-            "slug": p.slug,
             "description": p.description,
             "price": float(p.price),
             "original_price": float(p.original_price) if p.original_price else None,
@@ -632,10 +629,8 @@ class ProductGroupEditView(View):
                 "title": group.title,
                 "description": group.description,
                 "introduction": group.introduction,
-                "category_id": group.category.id,
                 "video_url": request.build_absolute_uri(group.product_video.url) if group.product_video else None
             },
-            "categories": list(categories)
         })
 
     def post(self, request, pk):
@@ -652,7 +647,7 @@ class ProductGroupEditView(View):
 
         group.save()
         messages.success(request, "Product group updated successfully")
-        return redirect("/admin/product-groups/")
+        return redirect("product_group_edit")
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ProductGroupDetailView(View):
@@ -661,7 +656,7 @@ class ProductGroupDetailView(View):
         return super().dispatch(request, *args, **kwargs)
     def get(self, request, pk):
         group = get_object_or_404(ProductGroup, pk=pk)
-        related_products = Product.objects.filter(group=group).select_related("category", "seller")
+        related_products = Product.objects.filter(group=group).select_related("category",)
 
         return render(request, "Admin/products/ProductGroupDetail", {
             "group": {
@@ -670,15 +665,12 @@ class ProductGroupDetailView(View):
                 "description": group.description,
                 "introduction": group.introduction,
                 "video_url": request.build_absolute_uri(group.product_video.url) if group.product_video else None,
-                "category_name": group.category.name,
             },
             "products": [{
                 "id": p.id,
                 "title": p.title,
                 "price": float(p.price),
                 "stock_quantity": p.stock_quantity,
-                "seller": p.seller.username,
-                "category": p.category.name,
                 "created_at": p.created_at.strftime('%Y-%m-%d'),
             } for p in related_products],
         })

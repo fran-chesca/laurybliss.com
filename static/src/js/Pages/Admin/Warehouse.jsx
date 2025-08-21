@@ -50,7 +50,7 @@ export default function Warehouse({ stock_items, pagination = {}, filters = {} }
 
                 <button
                     onClick={applyFilters}
-                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                    className="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-700"
                 >
                     Apply Filters
                 </button>

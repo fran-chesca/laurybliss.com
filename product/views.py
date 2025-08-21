@@ -340,6 +340,14 @@ def add_to_wishlist(request):
 
     return JsonResponse({'message': 'Added to wishlist'})
 
+# views.py (Django)
+@require_POST
+@login_required
+def api_wishlist_toggle(request):
+    data = json.loads(request.body.decode() or '{}')
+    product_id = data.get('product_id')
+    action = data.get('action')  # 'add' or 'remove'
+    # return JsonResponse({'message': 'Added'}) or HttpResponse(status=400,...)
 
 
 def category_list(request):

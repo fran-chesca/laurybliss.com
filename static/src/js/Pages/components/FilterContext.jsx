@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from 'react';
 
 // Create context with default values
 const FilterContext = createContext({
-    filters: { categories: [], priceRange: [0, 1000000] },
+    filters: { categories: [], priceRange: [0, 100000] },
     setFilters: () => {},
     sortOption: '',
     setSortOption: () => {},
@@ -15,7 +15,7 @@ const FilterContext = createContext({
 export function FilterProvider({ children }) {
     const [filters, setFilters] = useState({
         categories: [],
-        priceRange: [0, 1000000]
+        priceRange: [0, 100000]
     });
 
     const [sortOption, setSortOption] = useState('');

@@ -20,11 +20,11 @@ export default function ShopToolbar({
             <div className="container mx-auto px-4 py-2 flex justify-between items-center">
                 {/* Grid/List Buttons */}
                 <div className="flex space-x-4 mb-10 border-r-2 border-gray-200 h-13 pe-3 items-center">
-                    <button onClick={() => onLayoutChange("grid-cols-1")} className="text-gray-600 hover:text-gray-900 sm:hidden" title="1-column"><LayoutGrid /></button>
-                    <button onClick={() => onLayoutChange("grid-cols-2")} className="text-gray-600 hover:text-gray-900 sm:hidden" title="2-column"><Grip /></button>
-                    <button onClick={() => onLayoutChange("grid-cols-3")} className="text-gray-600 hover:text-gray-900 hidden sm:flex" title="3-column grid"><LayoutGrid /></button>
-                    <button onClick={() => onLayoutChange("grid-cols-4")} className="text-gray-600 hover:text-gray-900 hidden sm:flex" title="4-column grid"><Grip /></button>
-                    <button onClick={() => onLayoutChange("grid-cols-6")} className="text-gray-600 hover:text-gray-900 hidden sm:flex" title="6-column grid"><AlignJustify /></button>
+                    <button onClick={() => onLayoutChange("grid-cols-1")} className="text-gray-600 hover:text-gray-900 sm:hidden cursor-pointer" title="1-column"><LayoutGrid /></button>
+                    <button onClick={() => onLayoutChange("grid-cols-2")} className="text-gray-600 hover:text-gray-900 sm:hidden cursor-pointer" title="2-column"><Grip /></button>
+                    <button onClick={() => onLayoutChange("grid-cols-3")} className="text-gray-600 hover:text-gray-900 hidden sm:flex cursor-pointer" title="3-column grid"><LayoutGrid /></button>
+                    <button onClick={() => onLayoutChange("grid-cols-4")} className="text-gray-600 hover:text-gray-900 hidden sm:flex cursor-pointer" title="4-column grid"><Grip /></button>
+                    <button onClick={() => onLayoutChange("grid-cols-6")} className="text-gray-600 hover:text-gray-900 hidden sm:flex cursor-pointer" title="6-column grid"><AlignJustify /></button>
                 </div>
 
                 {/* Sort */}

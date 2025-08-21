@@ -39,7 +39,7 @@ const Footer = () => {
                         </p>
                         <div className="flex flex-col">
                             <input type="email" placeholder="E-mail" className="border p-2 mb-2" />
-                            <button className="bg-black text-green-600 p-2 text-center">SUBSCRIBE</button>
+                            <button className="bg-black text-green-600 p-2 text-center cursor-pointer">SUBSCRIBE</button>
                         </div>
                     </div>
 
@@ -87,7 +87,7 @@ const Footer = () => {
                                 onClick={toggle}
                                 aria-haspopup="true"
                                 aria-expanded={isOpen}
-                                className="bg-purple-600 text-white px-4 py-2 rounded-full flex items-center mb-5 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                className="bg-purple-600 text-white px-4 py-2 cursor-pointer rounded-full flex items-center mb-5 focus:outline-none focus:ring-2 focus:ring-purple-400"
                             >
                                 <span className="mr-2">Follow on shop</span>
                                 <ChevronUp className={`w-4 h-4 transform transition-transform ${isOpen ? 'rotate-0' : 'rotate-180'}`} />

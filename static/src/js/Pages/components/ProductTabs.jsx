@@ -344,7 +344,7 @@ export default function ProductTabs({ isCartOpen, setIsCartOpen }) {
                 </div>
 
                 {/* Product cards */}
-                <div className="md:col-span-2 grid grid-cols-2 gap-5">
+                <div className="md:col-span-2 grid grid-cols-2 gap-5 h-100">
                     {activeProducts.length > 0 ? (
                         activeProducts.map(p => (
                             <ProductCard

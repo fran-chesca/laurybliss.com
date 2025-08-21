@@ -19,36 +19,38 @@ export default function Users({ users, pagination, filters }) {
 
     return (
         <AdminLayout title="Users">
-            <div className="flex justify-between items-center mb-4">
-                <h1 className="text-xl font-bold">Users</h1>
+            <div className="p-6 bg-white rounded shadow">
+                <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-3xl font-bold text-[#2f365f]">Users</h1>
+                    <Link href="/admin/users/create" className="bg-orange-500 text-white px-4 cursor-pointer py-2 rounded hover:bg-orange-600">
+                        + Add User
+                    </Link>
+                </div>
+                <form onSubmit={handleSearch} className="flex items-center space-x-2 mb-4">
+                    <input
+                        type="text"
+                        name="search"
+                        defaultValue={filters.search}
+                        placeholder="Search users..."
+                        className="border px-3 py-1 rounded"
+                    />
+                    <button type="submit" className="bg-green-500 hover:cursor-pointer text-white px-3 py-1 rounded">
+                        Search
+                    </button>
+                    <select onChange={handleFilter} value={filters.status} className="border px-3 py-1 rounded">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </form>
             </div>
 
 
 
             {/* Search + Filter */}
-            <form onSubmit={handleSearch} className="flex items-center space-x-2 mb-4">
-                <input
-                    type="text"
-                    name="search"
-                    defaultValue={filters.search}
-                    placeholder="Search users..."
-                    className="border px-3 py-1 rounded"
-                />
-                <button type="submit" className="bg-blue-500 text-white px-3 py-1 rounded">
-                    Search
-                </button>
-                <select onChange={handleFilter} value={filters.status} className="border px-3 py-1 rounded">
-                    <option value="">All</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                </select>
-            </form>
+
             {/* add user */}
-            <div className='mb-4 '>
-                <Link href="/admin/users/create" className="bg-blue-500 text-white px-3 py-1 rounded">
-                    Add User
-                </Link>
-            </div>
+
 
 
             {/* User Table */}
@@ -92,7 +94,7 @@ export default function Users({ users, pagination, filters }) {
                             </Link>
                             <Link
                                 href={`/admin/users/${u.id}/edit`}
-                                className="bg-blue-500 text-white px-2 py-1 rounded ml-2"
+                                className="bg-orange-500 text-white px-2 py-1 rounded ml-2"
                             >
                                 Edit
                             </Link>
@@ -108,7 +110,7 @@ export default function Users({ users, pagination, filters }) {
                 <button
                     onClick={() => changePage(pagination.current_page - 1)}
                     disabled={!pagination.has_previous}
-                    className="px-3 py-1 border rounded disabled:opacity-50"
+                    className="px-3 py-1 border rounded hover:cursor-pointer disabled:opacity-50"
                 >
                     Previous
                 </button>
@@ -116,7 +118,7 @@ export default function Users({ users, pagination, filters }) {
                 <button
                     onClick={() => changePage(pagination.current_page + 1)}
                     disabled={!pagination.has_next}
-                    className="px-3 py-1 border rounded disabled:opacity-50"
+                    className="px-3 py-1 border rounded hover:cursor-pointer disabled:opacity-50"
                 >
                     Next
                 </button>

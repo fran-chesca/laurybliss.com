@@ -127,16 +127,6 @@ export default function EditProduct() {
                             )}
 
                             <div>
-                                <label className="block mb-1 font-semibold">Seller</label>
-                                <select name="seller" value={formData.seller} onChange={handleChange} className="w-full border p-2 rounded">
-                                    <option value="">Select Seller</option>
-                                    {sellers.map(s => (
-                                        <option key={s.id} value={s.id}>{s.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
                                 <label className="block mb-1 font-semibold">Category</label>
                                 <select name="category" value={formData.category} onChange={handleChange} className="w-full border p-2 rounded">
                                     <option value="">Select Category</option>
@@ -179,7 +169,7 @@ export default function EditProduct() {
                             <div className="col-span-2">
                                 <button
                                     type="submit"
-                                    className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 mt-4"
+                                    className="bg-green-500 text-white px-6 py-2 rounded cursor-pointer mt-4"
                                 >
                                     Update Product
                                 </button>

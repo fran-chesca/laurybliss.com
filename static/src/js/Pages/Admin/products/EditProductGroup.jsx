@@ -47,18 +47,6 @@ export default function ProductGroupEdit({ group, categories }) {
                     onChange={handleChange}
                     className="w-full p-2 border rounded"
                 />
-                <select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    className="w-full p-2 border rounded"
-                    required
-                >
-                    <option value="">Select Category</option>
-                    {categories.map(cat => (
-                        <option key={cat.id} value={cat.id}>{cat.name}</option>
-                    ))}
-                </select>
                 <textarea
                     name="introduction"
                     value={formData.introduction}
@@ -72,7 +60,7 @@ export default function ProductGroupEdit({ group, categories }) {
                     onChange={handleFile}
                     className="w-full"
                 />
-                <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded">
+                <button type="submit" className="bg-green-500 cursor-pointer text-white px-4 py-2 rounded">
                     Update Group
                 </button>
             </form>

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Head, usePage} from '@inertiajs/react';
+import {Head, usePage,Link} from '@inertiajs/react';
 import ProductCarousel from "./ProductCarousel.jsx";
 
 const CartSection = ({ onClose, setIsCartOpen, filteredProducts = [] }) => {
@@ -45,11 +45,11 @@ const CartSection = ({ onClose, setIsCartOpen, filteredProducts = [] }) => {
                     <p className="mt-2 text-gray-600">
                         Add your favorite items to your cart.
                     </p>
-                    <a href="/products">
+                    <Link href="/products">
                         <button className="mt-4 bg-green-700 text-white py-2 px-6 text-xl font-bold hover:bg-green-700 w-full cursor-pointer">
                             Shop Now
                         </button>
-                    </a>
+                    </Link>
                 </div>
 
                 {/* Recommended Products */}

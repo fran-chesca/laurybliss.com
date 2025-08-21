@@ -42,6 +42,7 @@ export default function UserDashboardLayout() {
             case 'comments':
                 return <Comments />
 
+
         }
     };
 
@@ -117,14 +118,7 @@ export default function UserDashboardLayout() {
                             Avis et commentaires
                         </a>
                     </nav>
-                    <div className="mt-20">
-                        <a
-                            href="/"
-                            className="block text-center text-sm text-gray-500 hover:text-green-500 transition"
-                        >
-                            <i className="fas fa-arrow-left mr-10"></i> Retour à l'accueil
-                        </a>
-                    </div>
+
                 </aside>
 
 

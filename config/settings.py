@@ -66,12 +66,13 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',  # ← Auth next
     'allauth.account.middleware.AccountMiddleware',  # ← Allauth after auth
     'inertia.middleware.InertiaMiddleware',  # ← Main inertia AFTER your middleware
-    'config.middleware.InertiaUserMiddleware',  # ← Custom inertia auth HERE
+
     'config.navbar_share_middleware.NavbarCategoriesMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'config.middleware.InertiaUserMiddleware',  # ← Custom inertia auth HERE
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -169,6 +170,8 @@ ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = False
 ACCOUNT_ADAPTER = 'users.adapter.CustomAccountAdapter'
 ACCOUNT_FORMS = {'signup': 'users.forms.CustomSignupForm'}
 LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_LOGIN_ATTEMPTS_LIMIT = 5
 ACCOUNT_LOGIN_ATTEMPTS_TIMEOUT = 300

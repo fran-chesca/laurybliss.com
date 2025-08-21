@@ -14,12 +14,13 @@ urlpatterns = [
     path('accounts/pending/', user_views.pending_page, name='account_pending'),
     path('dashboard/', include('users.urls')),  # include all users URLs under /dashboard/
     path('dashboard/', user_views.dashboard_page, name='dashboard'),
-    path('dashboard/', include('users.urls')),
 
     path("accounts/signup/", auth.signup_view, name="signup"),
     path("accounts/login/", auth.login_view, name="login"),
     path("accounts/profile", auth.profile_view, name="profile"),
     path("accounts/email-sent/", auth.email_sent_view, name="email_sent"),
+    path("accounts/logout/", auth.logout_view, name="logout"),
+
 
 
 

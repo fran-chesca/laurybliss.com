@@ -44,7 +44,7 @@ export default function ReviewList({ reviews, pagination = {}, filters = {} }) {
         <AdminLayout>
             <div className="p-6 bg-white rounded shadow">
                 <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-2xl font-bold text-orange-500">Reviews</h1>
+                    <h1 className="text-3xl font-bold text-[#2f365f]">Reviews</h1>
                     <Link href="/admin/reviews/create/" className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
                         + Add Review
                     </Link>
@@ -91,7 +91,7 @@ export default function ReviewList({ reviews, pagination = {}, filters = {} }) {
 
                     <button
                         onClick={applyFilters}
-                        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                        className="bg-green-500 text-white px-4 py-2 cursor-pointer rounded hover:bg-orange-500"
                     >
                         Apply Filters
                     </button>

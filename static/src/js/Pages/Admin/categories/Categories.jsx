@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router ,Link} from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
 
 export default function Categories({ categories = [], pagination = {} }) {
@@ -23,9 +23,9 @@ export default function Categories({ categories = [], pagination = {} }) {
         <AdminLayout>
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold text-[#2f365f]">All Categories</h1>
-                <a href="/admin/categories/create" className="bg-orange-500 text-white px-4 py-2 rounded shadow hover:bg-orange-600">
+                <Link href="/admin/categories/create" className="bg-orange-500 text-white px-4 py-2 rounded shadow hover:bg-orange-600">
                     + Add Category
-                </a>
+                </Link>
             </div>
 
             <div className="mb-4 flex gap-2 items-center">
@@ -53,9 +53,10 @@ export default function Categories({ categories = [], pagination = {} }) {
                                 {cat.category_image && <img src={cat.category_image} alt={cat.name} className="w-20 h-20 rounded mt-2" />}
                             </div>
                             <div className="flex flex-col gap-2 text-right">
-                                <a href={`/admin/categories/${cat.id}/edit`} className="text-blue-600 hover:underline">Edit</a>
+                                <Link href={`/admin/categories/${cat.id}/edit`} className="text-blue-600 hover:underline">Edit</Link>
                                 <button onClick={() => handleDelete(cat.id)} className="text-red-600 hover:underline">Delete</button>
                             </div>
+
                         </div>
                     ))
                 )}

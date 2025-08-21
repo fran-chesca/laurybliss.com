@@ -1,0 +1,143 @@
+import React from 'react';
+import AdminLayout from '../../../Layouts/AdminLayout.jsx';
+import { Link } from '@inertiajs/react';
+
+export default function UserDetail({ user }) {
+    return (
+        <AdminLayout title={`User: ${user.username}`}>
+            <div className="flex justify-between items-center mb-4">
+                <h1 className="text-xl font-bold">User Details</h1>
+                <Link
+                    href={`/admin/users/${user.id}/edit`}
+                    className="bg-blue-500 text-white px-4 py-2 rounded"
+                >
+                    Edit User
+                </Link>
+            </div>
+
+            {/* Basic Info */}
+            <div className="bg-white p-4 rounded shadow mb-6">
+                <div className="flex items-center space-x-4">
+                    {user.profile_picture ? (
+                        <img
+                            src={user.profile_picture}
+                            alt="Profile"
+                            className="w-24 h-24 rounded-full object-cover"
+                        />
+                    ) : (
+                        <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center">
+                            No Image
+                        </div>
+                    )}
+                    <div>
+                        <p><strong>Username:</strong> {user.username}</p>
+                        <p><strong>Email:</strong> {user.email}</p>
+                        <p><strong>Full Name:</strong> {user.full_name || '-'}</p>
+                        <p><strong>Phone:</strong> {user.phone || '-'}</p>
+                        <p><strong>Gender:</strong> {user.gender || '-'}</p>
+                        <p><strong>Date of Birth:</strong> {user.date_of_birth || '-'}</p>
+                        <p><strong>Country:</strong> {user.country || '-'}</p>
+                        <p><strong>Address:</strong> {user.address || '-'}</p>
+                        <p><strong>Status:</strong> {user.is_active ? 'Active' : 'Inactive'}</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Orders */}
+            <div className="mb-6">
+                <h2 className="text-lg font-semibold mb-2">Orders</h2>
+                {user.orders.length > 0 ? (
+                    <table className="w-full border">
+                        <thead className="bg-gray-100">
+                        <tr>
+                            <th className="border p-2">Order #</th>
+                            <th className="border p-2">Date</th>
+                            <th className="border p-2">Status</th>
+                            <th className="border p-2">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {user.orders.map((o) => (
+                            <tr key={o.id}>
+                                <td className="border p-2">{o.order_number}</td>
+                                <td className="border p-2">{o.order_date}</td>
+                                <td className="border p-2">{o.status}</td>
+                                <td className="border p-2">${o.total_price}</td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <p>No orders found.</p>
+                )}
+            </div>
+
+            {/* Wishlist */}
+            <div className="mb-6">
+                <h2 className="text-lg font-semibold mb-2">Wishlist</h2>
+                {user.wishlist.length > 0 ? (
+                    <ul className="list-disc pl-5">
+                        {user.wishlist.map((item, idx) => (
+                            <li key={idx}>
+                                {item.product__title} — ${item.price_at_addition}
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No wishlist items.</p>
+                )}
+            </div>
+
+            {/* Wallet */}
+            <div className="mb-6">
+                <h2 className="text-lg font-semibold mb-2">Wallet</h2>
+                <p><strong>Balance:</strong> ${user.wallet.balance}</p>
+                {user.wallet.transactions.length > 0 ? (
+                    <ul className="list-disc pl-5">
+                        {user.wallet.transactions.map((t, idx) => (
+                            <li key={idx}>
+                                {t.transaction_type} — ${t.amount} ({t.timestamp})
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No transactions.</p>
+                )}
+            </div>
+
+            {/* Messages */}
+            <div className="mb-6">
+                <h2 className="text-lg font-semibold mb-2">Messages</h2>
+                {user.messages.length > 0 ? (
+                    <ul>
+                        {user.messages.map((m, idx) => (
+                            <li key={idx} className="mb-2">
+                                <strong>From:</strong> {m.sender__username} <br />
+                                <strong>Subject:</strong> {m.subject} <br />
+                                {m.body}
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No messages.</p>
+                )}
+            </div>
+
+            {/* Notifications */}
+            <div>
+                <h2 className="text-lg font-semibold mb-2">Notifications</h2>
+                {user.notifications.length > 0 ? (
+                    <ul>
+                        {user.notifications.map((n, idx) => (
+                            <li key={idx}>
+                                {n.message} — {n.is_read ? 'Read' : 'Unread'}
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No notifications.</p>
+                )}
+            </div>
+        </AdminLayout>
+    );
+}

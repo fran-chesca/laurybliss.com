@@ -32,7 +32,7 @@ const CategoryGrid = ({ categories = [] }) => {
             onMouseLeave={() => setHovered(false)}
         >
             <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-semibold">Categories</h2>
+                <h2 className="text-4xl font-bold">CATEGORIES</h2>
                 <Link href="/categories" className="text-green-600 hover:underline flex items-center gap-1">
                     View All <span>→</span>
                 </Link>

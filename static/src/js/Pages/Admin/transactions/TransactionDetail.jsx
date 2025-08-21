@@ -1,6 +1,6 @@
 // resources/js/Pages/Admin/transactions/TransactionDetail.jsx
 import React from 'react';
-import { Head } from '@inertiajs/react';
+import { Head,Link } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
 
 export default function TransactionDetail({ transaction }) {
@@ -37,12 +37,12 @@ export default function TransactionDetail({ transaction }) {
                 </div>
 
                 <div className="mt-6">
-                    <a
+                    <Link
                         href="/admin/transactions"
                         className="inline-block bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300"
                     >
                         ← Back to Transactions
-                    </a>
+                    </Link>
                 </div>
             </div>
         </AdminLayout>

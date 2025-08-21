@@ -14,7 +14,7 @@ export default function Filter({
     const [openParent, setOpenParent] = useState(null);
     const [selected, setSelected] = useState({
         categories: activeCategories,
-        priceRange: [0, 1000000]
+        priceRange: [0, 100000]
     });
 
     const { selectedCurrency, setSelectedCurrency } = useCurrency();
@@ -137,7 +137,7 @@ export default function Filter({
                 <Slider
                     range
                     min={0}
-                    max={1000000}
+                    max={100000}
                     step={1000}
                     value={selected.priceRange}
                     onChange={onPriceChange}

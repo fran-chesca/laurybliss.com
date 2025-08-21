@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { router, usePage } from '@inertiajs/react'
+import { router, usePage,Link } from '@inertiajs/react'
 import {
     LayoutDashboard,
     BarChart2,
@@ -31,7 +31,6 @@ const NAV_SECTIONS = [
     {
         title: 'Management',
         links: [
-            { label: 'Staffs', href: '/admin/users', icon: Users },
             { label: 'Users', href: '/admin/users', icon: Users },
             { label: 'Products', href: '/admin/products', icon: Package },
             {label: 'Product-Videos',href: '/admin/product-videos/', icon: Package },
@@ -45,13 +44,14 @@ const NAV_SECTIONS = [
             { label: 'Reviews', href: '/admin/reviews', icon: Star },
             { label: 'Warehouse', href: '/admin/warehouse', icon: Warehouse },
             { label: 'Reports', href: '/admin/reports', icon: FileText },
+
         ],
     },
     {
         title: 'Notifications',
         links: [
             { label: 'Transaction', href: '/admin/transactions', icon: ShoppingCart },
-            { label: 'Messages', href: '/admin/messages', icon: MessageSquare },
+            { label: 'Messages', href: '/admin/support', icon: MessageSquare },
             { label: 'Customers', href: '/admin/customers', icon: Users },
         ],
     },
@@ -63,12 +63,12 @@ export default function AdminLayout({ children, user }) {
 
     const toggleSidebar = () => setIsOpen(prev => !prev)
 
-    const logout = () => router.post('/logout/')
+    const logout = () => router.post('/accounts/logout/')
 
     const NavLink = ({ href, icon: Icon, label }) => {
         const isActive = url.startsWith(href)
         return (
-            <a
+            <Link
                 href={href}
                 onClick={() => setIsOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
@@ -79,7 +79,7 @@ export default function AdminLayout({ children, user }) {
             >
                 <Icon className="w-5 h-5" />
                 {label}
-            </a>
+            </Link>
         )
     }
 
@@ -92,7 +92,11 @@ export default function AdminLayout({ children, user }) {
                 }`}
             >
                 <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
-                    <h2 className="text-2xl font-bold">🛒 Productly</h2>
+                    <h2 className="text-2xl font-bold">
+                        <div className='mt-4 text-center text-white text-lg font-bold'>
+                            <Link href="/" className='hover:underline text-white'>View Site</Link>
+                        </div>
+                    </h2>
                     <button onClick={toggleSidebar} className="md:hidden">
                         <X className="w-6 h-6" />
                     </button>
@@ -107,6 +111,7 @@ export default function AdminLayout({ children, user }) {
                                     <NavLink key={link.href} {...link} />
                                 ))}
                             </div>
+
                         </div>
                     ))}
                 </nav>

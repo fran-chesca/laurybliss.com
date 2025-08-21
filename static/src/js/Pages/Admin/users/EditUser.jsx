@@ -75,10 +75,10 @@ export default function EditUser({ user }) {
                        onChange={e => setData('profile_picture', e.target.files[0])} className="border p-2 w-full" />
 
                 <button type="submit" disabled={processing}
-                        className="bg-blue-500 text-white px-4 py-2 rounded">
+                        className="bg-orange-500 text-white px-4 mx-2 cursor-pointer py-2 rounded">
                     Save
                 </button>
-                <Link href="/admin/users" className="ml-2 text-blue-500">Cancel</Link>
+                <Link href="/admin/users" className="bg-green-500 text-white cursor-pointer px-4 py-2 rounded">Cancel</Link>
             </form>
         </AdminLayout>
     );

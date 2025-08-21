@@ -213,10 +213,11 @@ const CheckoutSection = () => {
                         <div className="text-center py-10">
                             <p className="text-lg">Your cart is empty</p>
                             <button
-                                onClick={() => setShowCartPage(false)}
                                 className="mt-4 bg-black text-white px-6 py-2 rounded-lg"
                             >
-                                Continue Shopping
+                                <Link href="/products">
+                                    Continue Shopping
+                                </Link>
                             </button>
                         </div>
                     ) : (
@@ -324,7 +325,7 @@ const CheckoutSection = () => {
                 >
                     <i className="fas fa-shopping-bag cursor-pointer"></i>
                     {productCount > 0 && (
-                        <span className="absolute top-10 right-22 bg-red-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                        <span className="absolute top-10 right-38 bg-red-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                             {productCount}
                         </span>
                     )}

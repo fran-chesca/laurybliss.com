@@ -181,7 +181,7 @@ export default function CreateUser() {
                         <div className="pt-4">
                             <button
                                 type="submit"
-                                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                                className="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-700"
                             >
                                 Create User
                             </button>

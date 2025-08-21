@@ -29,9 +29,9 @@ export default function Profile() {
                         <p className="text-gray-600">{user.email}</p>
                         <p className="text-sm text-gray-500">Membre depuis: {new Date(user.date_joined).toLocaleDateString()}</p>
                     </div>
-                    <a href="/users/profile/edit" className="ml-auto bg-green-600 text-white px-4 py-2 rounded hover:bg-green-500">
+                    <Link href="/users/profile/edit" className="ml-auto bg-green-600 text-white px-4 py-2 rounded hover:bg-green-500">
                         Modifier le profil
-                    </a>
+                    </Link>
                 </div>
 
                 {/* Personal Info */}
@@ -68,14 +68,15 @@ export default function Profile() {
                         Modifier le mot de passe
                     </Link>
 
-                    <a
+                    <Link
                         href="/users/settings/privacy"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-green-500 hover:underline"
                     >
                         Confidentialité
-                    </a>
+                    </Link>
+                    <Link href="/accounts/logout" className="text-red-500 hover:underline">Logout</Link>
                 </div>
             </div>
         </UserLayout>
