@@ -16,7 +16,6 @@ class CategoryAdmin(admin.ModelAdmin):
 class ProductAdmin(admin.ModelAdmin):
     list_display = (
         'title',
-        'seller',
         'type',
         'group',  # Show associated group
         'category',
@@ -39,7 +38,7 @@ class ProductAdmin(admin.ModelAdmin):
     # Add fields to control when editing a product
     fieldsets = (
         (None, {
-            'fields': ('type', 'seller', 'category', 'title', 'slug', 'description', 'introduction')
+            'fields': ('type', 'category', 'title', 'slug', 'description', 'introduction')
         }),
         ('Pricing', {
             'fields': ('price', 'original_price')

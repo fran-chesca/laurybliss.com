@@ -1,18 +1,23 @@
 # accounts/views/admin_user_views.py
 from django.shortcuts import get_object_or_404, redirect
+from django.contrib.admin.views.decorators import staff_member_required
 
 from allauth.account.models import EmailAddress
-import json
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.contrib.auth import get_user_model
-import json
-from django.shortcuts import get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
+import json
+from django.conf import settings
+from django.core.mail import send_mail
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods, require_POST
+from django.shortcuts import get_object_or_404
 
+from users.models import SupportConversation, SupportMessage
 from inertia import render
-from users.models import Order, Wishlist, Wallet, Transaction, Message, Notification, Product
+from users.models import  Wishlist
 
 User = get_user_model()
 
@@ -246,3 +251,94 @@ def admin_user_delete(request, pk):
     return redirect('admin_users_list')
 
 
+def _get_json_field(request, name):
+    try:
+        if not request.body:
+            return None
+        payload = json.loads(request.body.decode('utf-8'))
+        return payload.get(name)
+    except Exception:
+        return None
+
+def _serialize_conversation_for_admin(conv):
+    return {
+        'id': conv.id,
+        'subject': conv.subject,
+        'user': {
+            'id': conv.user.id,
+            'username': conv.user.username,
+            'email': getattr(conv.user, 'email', None),
+        },
+        'status': conv.status,
+        'created_at': conv.created_at.isoformat(),
+        'last_activity_at': conv.last_activity_at.isoformat() if conv.last_activity_at else None,
+        'messages': [
+            {
+                'id': m.id,
+                'sender_role': m.sender_role,
+                'sender_id': m.sender.id if m.sender else None,
+                'sender_username': m.sender.username if m.sender else None,
+                'body': m.body,
+                'is_read': m.is_read,
+                'created_at': m.created_at.isoformat(),
+            }
+            for m in conv.messages.all().order_by('created_at')
+        ],
+    }
+
+@staff_member_required
+@require_http_methods(["GET"])
+def support_admin_view(request):
+    """
+    Admin GET page: lists all conversations with messages.
+    Renders Inertia page 'Admin/Support'.
+    """
+    convs_qs = SupportConversation.objects.select_related('user').prefetch_related('messages__sender').order_by('-last_activity_at')
+    convs = [_serialize_conversation_for_admin(c) for c in convs_qs]
+    return render(request, "Admin/AdminSupport", props={"conversations": convs})
+
+@staff_member_required
+@require_http_methods(["POST"])
+def support_admin_reply(request, conv_id):
+    """
+    Admin posts a reply into a conversation (staff-only).
+    Accepts form-encoded or JSON body with 'message'.
+    Returns Inertia render for the admin page with updated data and flash.
+    """
+    conv = get_object_or_404(SupportConversation, pk=conv_id)
+    body = request.POST.get('message') or _get_json_field(request, 'message')
+    admin_user = request.user
+
+    if not body:
+        # Re-render admin list with error flash
+        convs_qs = SupportConversation.objects.select_related('user').prefetch_related('messages__sender').order_by('-last_activity_at')
+        convs = [_serialize_conversation_for_admin(c) for c in convs_qs]
+        return render(request, "Admin/AdminSupport", props={"conversations": convs, "flash": {"error": "Message body is required."}})
+
+    # Create message
+    msg = SupportMessage.objects.create(
+        conversation=conv,
+        sender=admin_user,
+        sender_role='admin',
+        body=body,
+    )
+    conv.last_activity_at = timezone.now()
+    conv.save()
+
+    # Optional: notify user by email (safe-fail)
+    try:
+        if conv.user and conv.user.email:
+            send_mail(
+                subject=f"[Support Reply] {conv.subject} (Conv #{conv.id})",
+                message=f"Hello {conv.user.username},\n\nAn admin replied to your support conversation:\n\n{body}\n\nYou can view the reply in your account support page.",
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", settings.EMAIL_HOST_USER),
+                recipient_list=[conv.user.email],
+                fail_silently=True,
+            )
+    except Exception:
+        pass
+
+    # Re-render admin page with success flash and updated conversations
+    convs_qs = SupportConversation.objects.select_related('user').prefetch_related('messages__sender').order_by('-last_activity_at')
+    convs = [_serialize_conversation_for_admin(c) for c in convs_qs]
+    return render(request, "Admin/AdminSupport", props={"conversations": convs, "flash": {"success": "Reply posted."}})

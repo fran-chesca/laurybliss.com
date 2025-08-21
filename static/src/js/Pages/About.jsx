@@ -78,10 +78,9 @@ export default function AboutPage() {
             {/* Call to Action */}
             <section className="bg-gradient-to-r from-purple-200 to-pink-200 py-16 text-center">
                 <h2 className="text-4xl font-bold mb-4">Ready for Your Transformation?</h2>
-                <p className="mb-8">Explore our collection of luxury cosmetics or book your personalized portrait session today.</p>
+                <p className="mb-8">Explore our collection of luxury cosmetics and book your personalized portrait session today.</p>
                 <div className="space-x-4">
-                    <button className="bg-indigo-600 text-white px-6 py-3 rounded-2xl hover:opacity-90 transition">Browse Products</button>
-                    <button className="bg-green-600 text-white px-6 py-3 rounded-2xl hover:opacity-90 transition">Book a Session</button>
+                    <a href='/products' className="bg-indigo-600 text-white px-6 py-3 rounded-2xl hover:opacity-90 transition">Browse Products</a>
                 </div>
             </section>
         </div>

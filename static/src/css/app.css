@@ -25,3 +25,53 @@
 }
 
 
+/* Custom Radio Buttons - Yellow */
+.custom-radio:checked {
+    background-color: #eab308 !important; /* tailwind yellow-500 */
+    border-color: #ca8a04 !important;     /* darker yellow border */
+    position: relative;
+}
+
+.custom-radio:checked::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: white;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Custom Checkboxes - Yellow */
+.custom-checkbox:checked {
+    background-color: #eab308 !important;
+    border-color: #ca8a04 !important;
+    position: relative;
+}
+
+.custom-checkbox:checked::after {
+    content: '✔';
+    position: absolute;
+    color: white;
+    font-size: 10px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -40%);
+    font-weight: bold;
+}
+
+
+/* In your app.css */
+.transition-opacity {
+    transition: opacity 0.2s ease-in-out;
+}
+.scrollbar-thin {
+    scrollbar-width: thin;
+}
+.scrollbar-thumb-gray-400::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 8px;
+}
+

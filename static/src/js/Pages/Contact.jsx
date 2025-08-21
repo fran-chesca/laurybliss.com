@@ -11,8 +11,6 @@ export default function ContactPage() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // TODO: hook up to backend/email service
-        console.log('Contact form submitted:', formData);
         setSubmitted(true);
     };
 

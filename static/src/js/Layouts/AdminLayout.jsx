@@ -34,8 +34,12 @@ const NAV_SECTIONS = [
             { label: 'Staffs', href: '/admin/users', icon: Users },
             { label: 'Users', href: '/admin/users', icon: Users },
             { label: 'Products', href: '/admin/products', icon: Package },
-            {label: 'Videos',href: '/admin/product-videos/', icon: Package },
+            {label: 'Product-Videos',href: '/admin/product-videos/', icon: Package },
+            {label: 'Product-Images',href: '/admin/products/images/', icon: Package },
+
             {label: 'Grouped-Products',href: '/admin/product-groups/', icon: Package },
+            {label: 'Staffs',href: '/admin/user/', icon: Users },
+
 
             { label: 'Categories', href: '/admin/categories', icon: Layers },
             { label: 'Reviews', href: '/admin/reviews', icon: Star },

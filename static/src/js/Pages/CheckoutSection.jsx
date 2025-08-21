@@ -5,8 +5,9 @@ import { useCart } from "./components/CartContext.jsx";
 import { useCurrency } from './components/CurrencyContext.jsx';
 import { Link } from "@inertiajs/react";
 import SuccessModal from "./components/SuccessModal.jsx";
+import {FaHandPaper} from "react-icons/fa";
 
-const CheckoutSection = ({product, user_data }) => {
+const CheckoutSection = () => {
     const { cart, setCart, calculateSubtotal, discountCode, setDiscountCode, clearCart } = useCart(() => {
         const savedCart = localStorage.getItem('cart');
         return savedCart ? JSON.parse(savedCart) : [];
@@ -24,15 +25,18 @@ const CheckoutSection = ({product, user_data }) => {
     // Shipping / Contact info
     const [shippingInfo, setShippingInfo] = useState(() => {
         const saved = localStorage.getItem('shippingInfo');
-        return saved ? JSON.parse(saved) : {
-            first_name: user_data.first_name || '',
-            last_name: user_data.last_name || '',
-            phone: user_data.phone || '',
-            address: user_data.address || '',
-            city: user_data.city || '',
-            zip_code: user_data.zip_code || '',
-            country: user_data.country || '',
-        };
+        return saved
+            ? JSON.parse(saved)
+            : {
+                first_name: '',
+                last_name: '',
+                email: '',
+                phone: '',
+                address: '',
+                city: '',
+                zip: '',
+                country: '',
+            };
     });
 
     // Persist shipping info
@@ -95,6 +99,7 @@ const CheckoutSection = ({product, user_data }) => {
                 quantity: item.quantity,
             })),
         };
+        console.log('Placing order payload:', JSON.stringify(payload, null, 2));
 
         try {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -112,11 +117,15 @@ const CheckoutSection = ({product, user_data }) => {
                 const text = await res.text();
                 throw new Error(text || "Unknown error");
             }
+
             const data = await res.json();
+
             if (data.success) {
+                // Show success modal
                 setOrderSuccess(true);
+
+                // Clear cart and shipping info
                 clearCart();
-                // Clear shipping info
                 setShippingInfo({
                     first_name: '',
                     last_name: '',
@@ -127,8 +136,12 @@ const CheckoutSection = ({product, user_data }) => {
                     zip: '',
                     country: '',
                 });
-                // Also clear discount code if needed
                 setDiscountCode('');
+
+                // Wait 5 seconds then redirect
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 3000); // 5000ms = 5 seconds
             } else {
                 throw new Error("Server did not return success.");
             }
@@ -138,6 +151,8 @@ const CheckoutSection = ({product, user_data }) => {
             setPlacingOrder(false);
         }
     };
+
+
 
 
     useEffect(() => {
@@ -177,6 +192,9 @@ const CheckoutSection = ({product, user_data }) => {
 
     const totalQuantity = calculateTotalItems();
     const isLimitReached = totalQuantity >= 10;
+
+    // Get cart count from your context
+    const productCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
     if (showCartPage) {
         return (
@@ -302,9 +320,14 @@ const CheckoutSection = ({product, user_data }) => {
                 </div>
                 <button
                     onClick={() => setShowCartPage(true)}
-                    className="text-gray-700 hover:text-black text-2xl sm:text-3xl mr-6 sm:mr-10 md:mr-16"
+                    className="text-gray-700 hover:text-black text-2xl sm:text-3xl mr-6 sm:mr-10 md:mr-16 cursor-pointer"
                 >
-                    <i className="fas fa-shopping-bag"></i>
+                    <i className="fas fa-shopping-bag cursor-pointer"></i>
+                    {productCount > 0 && (
+                        <span className="absolute top-10 right-22 bg-red-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                            {productCount}
+                        </span>
+                    )}
                 </button>
             </div>
 
@@ -423,57 +446,65 @@ const CheckoutSection = ({product, user_data }) => {
                         <div className="bg-gray-50 p-5 rounded-lg mb-5">
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center">
-                  <span className="text-gray-400 mr-2">
-                    <i className="fas fa-info-circle"></i>
-                  </span>
-                                    <h4 className="font-medium">Customs Duties &amp; Taxes</h4>
+                                    <i className="fas fa-hand-holding-usd text-xl text-green-600 mr-2"></i>
+                                    <span className="text-lg font-semibold">Payment on Delivery</span>
                                 </div>
-                                <span className="text-gray-400">
-                  <i className={`fas ${isTaxesExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}`}></i>
-                </span>
                             </div>
-                            {isTaxesExpanded && (
-                                <div className="mt-3 text-gray-700 ml-6 text-sm">
-                                    <p>
-                                        Orders shipped outside the CAMEROON may be subject to additional customs fees,
-                                        which are determined by the customs authorities of the destination country.
-                                        As customs duties and taxes vary by country, we are unable to estimate the exact
-                                        charges in advance.
-                                    </p>
-                                    <p className="mt-4">
-                                        The total amount displayed at checkout does not include duties and taxes.
-                                        Upon arrival in the destination country, the recipient will receive an invoice
-                                        from DHL for these charges. Therefore, please ensure that you provide a valid email
-                                        address when placing your order to receive important notifications.
-                                    </p>
-                                </div>
-                            )}
                         </div>
+                {/*        <div className="bg-gray-50 p-5 rounded-lg mb-5">*/}
+                {/*            <div className="flex justify-between items-center">*/}
+                {/*                <div className="flex items-center">*/}
+                {/*  <span className="text-gray-400 mr-2">*/}
+                {/*    <i className="fas fa-info-circle"></i>*/}
+                {/*  </span>*/}
+                {/*                    <h4 className="font-medium">Customs Duties &amp; Taxes</h4>*/}
+                {/*                </div>*/}
+                {/*                <span className="text-gray-400">*/}
+                {/*  <i className={`fas ${isTaxesExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}`}></i>*/}
+                {/*</span>*/}
+                {/*            </div>*/}
+                {/*            {isTaxesExpanded && (*/}
+                {/*                <div className="mt-3 text-gray-700 ml-6 text-sm">*/}
+                {/*                    <p>*/}
+                {/*                        Orders shipped outside the CAMEROON may be subject to additional customs fees,*/}
+                {/*                        which are determined by the customs authorities of the destination country.*/}
+                {/*                        As customs duties and taxes vary by country, we are unable to estimate the exact*/}
+                {/*                        charges in advance.*/}
+                {/*                    </p>*/}
+                {/*                    <p className="mt-4">*/}
+                {/*                        The total amount displayed at checkout does not include duties and taxes.*/}
+                {/*                        Upon arrival in the destination country, the recipient will receive an invoice*/}
+                {/*                        from DHL for these charges. Therefore, please ensure that you provide a valid email*/}
+                {/*                        address when placing your order to receive important notifications.*/}
+                {/*                    </p>*/}
+                {/*                </div>*/}
+                {/*            )}*/}
+                {/*        </div>*/}
 
-                        <div className="bg-gray-50 p-5 rounded-lg">
-                            <div className="flex justify-between items-center" onClick={() => setIsAttentionExpanded(!isAttentionExpanded)}>
-                                <div className="flex items-center">
-                  <span className="text-gray-400 mr-2">
-                    <i className="fas fa-info-circle"></i>
-                  </span>
-                                    <h4 className="font-medium">Attention Before Checkout</h4>
-                                </div>
-                                <span className="text-gray-400">
-                  <i className={`fas ${isAttentionExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}`}></i>
-                </span>
-                            </div>
-                            {isAttentionExpanded && (
-                                <div className="mt-3 text-gray-600 ml-6 text-sm">
-                                    <p>
-                                        Please ensure that your delivery details, including street number,
-                                        apartment or building number, and zip code, are accurate. Providing
-                                        incorrect or incomplete address information may result in delays or
-                                        delivery failure. We are not responsible for failed deliveries due to
-                                        incomplete or unclear addresses.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
+                {/*        <div className="bg-gray-50 p-5 rounded-lg">*/}
+                {/*            <div className="flex justify-between items-center" onClick={() => setIsAttentionExpanded(!isAttentionExpanded)}>*/}
+                {/*                <div className="flex items-center">*/}
+                {/*  <span className="text-gray-400 mr-2">*/}
+                {/*    <i className="fas fa-info-circle"></i>*/}
+                {/*  </span>*/}
+                {/*                    <h4 className="font-medium">Attention Before Checkout</h4>*/}
+                {/*                </div>*/}
+                {/*                <span className="text-gray-400">*/}
+                {/*  <i className={`fas ${isAttentionExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}`}></i>*/}
+                {/*</span>*/}
+                {/*            </div>*/}
+                {/*            {isAttentionExpanded && (*/}
+                {/*                <div className="mt-3 text-gray-600 ml-6 text-sm">*/}
+                {/*                    <p>*/}
+                {/*                        Please ensure that your delivery details, including street number,*/}
+                {/*                        apartment or building number, and zip code, are accurate. Providing*/}
+                {/*                        incorrect or incomplete address information may result in delays or*/}
+                {/*                        delivery failure. We are not responsible for failed deliveries due to*/}
+                {/*                        incomplete or unclear addresses.*/}
+                {/*                    </p>*/}
+                {/*                </div>*/}
+                {/*            )}*/}
+                {/*        </div>*/}
                     </div>
                 </div>
 
@@ -524,7 +555,7 @@ const CheckoutSection = ({product, user_data }) => {
                                 <button
                                     className={`w-[4.5rem] border border-gray-300 rounded-lg ml-4 py-2 px-4 font-bold transition-colors duration-300 ${
                                         isDiscountFilled
-                                            ? 'bg-black text-white cursor-pointer'
+                                            ? 'bg-green-600 text-white cursor-pointer'
                                             : 'bg-gray-200 text-gray-700 cursor-default'
                                     }`}
                                     disabled={!isDiscountFilled}
@@ -554,8 +585,8 @@ const CheckoutSection = ({product, user_data }) => {
                     <div className="mt-4 cursor-pointer">
                         <button
                             onClick={handlePlaceOrder}
-                            className={`w-full text-2xl py-3 rounded-lg font-bold transition-colors ${
-                                placingOrder ? 'bg-gray-400 text-white cursor-not-allowed' : 'bg-black text-white'
+                            className={`w-full text-2xl py-3 rounded-lg font-bold transition-colors cursor-pointer ${
+                                placingOrder ? 'bg-gray-400 text-white cursor-not-allowed' : 'bg-green-600 text-white'
                             }`}
                             disabled={placingOrder}
                         >

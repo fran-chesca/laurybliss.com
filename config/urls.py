@@ -5,13 +5,14 @@ from django.conf.urls.static import static
 from config.views import home, custom_logout, about, checkout,admin_dashboard,contact
 from product.views import submit_review,category_list
 from . import views
-from config.view  import admin_products,auth,admin_categories,admin_transactions,admin_users
+from config.view  import admin_products,auth,admin_categories,admin_transactions,admin_users,support_api
 
 
 
 urlpatterns = [
     path('', home, name='home'),
     path('accounts/pending/', user_views.pending_page, name='account_pending'),
+    path('dashboard/', include('users.urls')),  # include all users URLs under /dashboard/
     path('dashboard/', user_views.dashboard_page, name='dashboard'),
     path('dashboard/', include('users.urls')),
 
@@ -26,12 +27,22 @@ urlpatterns = [
     path('admin/analytics/', views.analytics_view, name='admin_analytics'),
     path('admin/sales/', views.sales_view, name='admin_sales'),
 
+
     path('admin/users/', admin_users.admin_users_list, name='admin_users_list'),
     path('admin/users/create/', admin_users.admin_user_create, name='admin_user_create'),
     path('admin/users/<int:pk>/edit/', admin_users.admin_user_edit, name='admin_user_edit'),
     path('admin/users/<int:pk>/delete/', admin_users.admin_user_delete, name='admin_user_delete'),
     path('admin/users/<int:pk>/', admin_users.admin_user_detail, name='admin_user_detail'),
+    path('admin/support/', admin_users.support_admin_view, name='admin_support'),
+    path('admin/support/reply/<int:conv_id>/', admin_users.support_admin_reply, name='admin_support_reply'),
+    path('api/support/mark-read/', support_api.api_mark_conversation_read, name='api_support_mark_read'),
+    path('api/support/unread-count/', support_api.api_support_unread_count, name='api_support_unread_count'),
 
+
+    path('admin/user/create/', views.create_any_user, name='create_any_user'),
+    path('admin/user/<int:user_id>/edit/', views.edit_user, name='edit_user'),
+    path('admin/user/<int:user_id>/delete/', views.delete_user, name='delete_user'),
+    path('admin/user/', views.list_users, name='list_users'),
 
     # Management
     path('admin/customers/', views.customer_list_view, name='admin_customers'),
@@ -101,10 +112,13 @@ urlpatterns = [
     path('logout/', custom_logout, name='custom_logout'),
     path('accounts/', include('allauth.urls')),
     path('transactions/', include('transactions.urls')),
+    path('users/', include('users.urls')),
     path('categories/', category_list, name='category_list'),
+
 
     path('accounts/login/', auth.login_view, name='account_login'),
     path('accounts/profile/', auth.profile_view, name='account_profile'),
+
 
 ]
 

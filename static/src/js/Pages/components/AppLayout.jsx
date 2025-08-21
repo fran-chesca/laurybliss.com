@@ -10,8 +10,12 @@ import { useCart } from './CartContext.jsx';
 import {FilterProvider} from "./FilterContext.jsx";
 
 export default function AppLayout({ children }) {
-    const { auth, url: inertiaUrl } = usePage().props;
-    console.log('Auth data:', auth);
+    const pageProps = usePage().props;
+    console.log('All props:', pageProps);  // Debug all props
+
+    // Correct access pattern:
+    const authUser = pageProps.auth?.user;
+    const inertiaUrl = pageProps.url;
     const { products = [] } = usePage().props;
     const filteredProducts = products.slice(0, 10);
     // Normalize pathname without trailing slash
@@ -32,7 +36,26 @@ export default function AppLayout({ children }) {
     const hideLayoutPatterns = [
         /^\/checkout$/,
         /^\/dashboard$/,
-        /^\/dashboard\/wishlist$/,
+        /^\/users\/profile$/,
+        /^\/users\/orders$/,
+        /^\/users\/wishlist$/,
+        /^\/users\/inbox$/,
+        /^\/users\/support$/,
+        /^\/users\/assistant$/,
+        /^\/users\/comments$/,
+        /^\/users\/profile\/edit$/,
+        /^\/users\/profile\/password$/,
+        /^\/users\/profile\/password$/,
+        /^\/users\/settings\/privacy$/,
+
+
+
+
+
+
+
+
+
         /^\/products\/\d+\/review$/,         // the “write a review” form
         /^\/products\/\d+\/review\/thanks$/, // the confirmation page
         /^\/products\/\d+\/review-updated$/, // <-- add this line for review-updated
@@ -43,12 +66,20 @@ export default function AppLayout({ children }) {
         /^\/admin\/reports$/,
         /^\/admin\/analytics$/,
         /^\/admin\/transactions$/,
+        /^\/admin\/support$/,
+
         /^\/admin\/sales$/,
         /^\/admin\/orders$/,
         /^\/admin\/users$/,
         /^\/admin\/users\/create$/,
         /^\/admin\/users\/\d+\/edit$/,
-        /^\/admin\/users\/\d+\/detail$/,
+        /^\/admin\/users\/\d+/,
+        /^\/admin\/user$/,
+        /^\/admin\/user\/create$/,
+        /^\/admin\/user\/\d+\/edit$/,
+
+
+
 
 
 
@@ -128,7 +159,7 @@ export default function AppLayout({ children }) {
     return (
         <FilterProvider>
             {!shouldHideLayout && (
-                <Navbar auth={auth} setIsCartOpen={setIsCartOpen} />
+                <Navbar auth={authUser} setIsCartOpen={setIsCartOpen} />
             )}
 
             <Toaster position="top-center" />

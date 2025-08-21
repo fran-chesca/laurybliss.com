@@ -30,12 +30,12 @@ class ProductGroup(models.Model):
     description = models.TextField()
     introduction = models.TextField(blank=True, null=True)
     product_video = models.FileField(upload_to='product_videos/', blank=True, null=True)
-    product_image = models.ImageField(upload_to='products/', blank=True, null=True)
+    product_image = models.ImageField(upload_to='products/', blank=True,null=True)
     price          = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, default=0.00)
     original_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     stock_quantity = models.PositiveIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True, null=True)
-    updated_at = models.DateTimeField(auto_now=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True,null=True)
+    updated_at = models.DateTimeField(auto_now=True,null=True)
 
     class Meta:
         ordering = ['-id']
@@ -94,7 +94,6 @@ class Product(models.Model):
     ]
     type           = models.CharField(max_length=20, choices=GROUP_TYPE_CHOICES, default='single')
     group          = models.ForeignKey('ProductGroup', on_delete=models.CASCADE, null=True, blank=True, related_name='grouped_products')
-    seller         = models.ForeignKey('users.User', on_delete=models.CASCADE)
     category       = models.ForeignKey(Category, on_delete=models.CASCADE, default=None, null=True, blank=True)
     title          = models.CharField(max_length=200)
     slug           = models.SlugField(max_length=200, unique=True, blank=True)

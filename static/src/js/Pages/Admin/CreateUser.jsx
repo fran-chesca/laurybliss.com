@@ -44,7 +44,7 @@ export default function CreateUser() {
 
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content || getCookie('csrftoken');
 
-        router.post('/admin/users/create/', params, {
+        router.post('/admin/user/create/', params, {
             headers: { 'X-CSRFToken': csrf }
         });
     };
@@ -57,7 +57,7 @@ export default function CreateUser() {
                 <div className="flex items-center justify-between mb-6">
                     <h1 className="text-2xl font-bold">Create New Admin/Staff</h1>
                     <Link
-                        href="/admin/users"
+                        href="/admin/user"
                         className="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300"
                     >
                         Back to Users

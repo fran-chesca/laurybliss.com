@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -63,8 +65,9 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',  # ← Session first
     'django.contrib.auth.middleware.AuthenticationMiddleware',  # ← Auth next
     'allauth.account.middleware.AccountMiddleware',  # ← Allauth after auth
-    'config.middleware.InertiaUserMiddleware',  # ← Custom inertia auth HERE
     'inertia.middleware.InertiaMiddleware',  # ← Main inertia AFTER your middleware
+    'config.middleware.InertiaUserMiddleware',  # ← Custom inertia auth HERE
+    'config.navbar_share_middleware.NavbarCategoriesMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

@@ -7,7 +7,6 @@ from django.contrib.auth import logout
 from django.contrib.admin.views.decorators import staff_member_required
 from .permissions import require_superuser, require_second_admin, require_staff
 from django.core.paginator import Paginator
-from django.contrib.auth.decorators import login_required
 
 from django.views.decorators.http import require_POST
 from django.db.models.functions import TruncMonth, TruncDate
@@ -21,12 +20,9 @@ from django.views import View
 from django.http import JsonResponse,  HttpResponseNotAllowed
 
 from datetime import timedelta
-from collections import defaultdict
 from django.shortcuts import redirect
 from django.shortcuts import get_object_or_404
-from .forms import CustomUserCreationForm
 from django.urls import reverse
-from django.contrib.auth import get_user_model
 from django.db import transaction
 from django import forms
 
@@ -36,9 +32,6 @@ from django.views.decorators.csrf import csrf_protect
 import json
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
-
 
 def home(request):
     def serialize(prod):
@@ -59,14 +52,8 @@ def home(request):
         .order_by('-order_count')
     )
 
-    # 2. Get top 10 best-selling products
-    top_10_best_products = best_products_qs[:10]
-
-    # 3. Get max order count (only from the filtered list)
-    max_orders = top_10_best_products[0].order_count if top_10_best_products else 0
-
     # 4. Get the IDs of products that match max_orders
-    best_ids = list(best_products_qs.filter(order_count=max_orders).values_list('id', flat=True))
+    best_ids = list(best_products_qs[:10].values_list('id', flat=True))
 
 
     # 2) Define what's "new"
@@ -101,6 +88,8 @@ def home(request):
             'save_amount':    p.save_amount,
             'is_best': is_best,
             'is_new': is_new,
+            'stock_quantity': getattr(p, 'stock_quantity', 0),
+            'is_in_stock': getattr(p, 'stock_quantity', 0) > 0,
             'category': {
                 'name': p.category.name,
                 'parent': p.category.parent.name if p.category and p.category.parent else None,
@@ -140,6 +129,8 @@ def home(request):
                 'save_amount': p.save_amount,
                 'is_new': is_new,
                 'is_best': is_best,
+                'stock_quantity': getattr(p, 'stock_quantity', 0),
+                'is_in_stock': getattr(p, 'stock_quantity', 0) > 0,
                 'category': {
                     'name': p.category.name,
                     'parent': p.category.parent.name if p.category and p.category.parent else None,
@@ -191,6 +182,7 @@ def home(request):
         'relatedProducts': related_products,
         'categories': category_data,
     })
+
 
 
 class MegaMenuView(View):
@@ -272,19 +264,7 @@ def contact(request):
     return render(request, 'Contact')
 
 def checkout(request):
-    user = request.user
-    return render(request, 'CheckoutSection', {
-        "user_data": {
-            "first_name": user.first_name or "",
-            "last_name": user.last_name or "",
-            "email": user.email or "",
-            "phone": user.phone or "",
-            "address": user.address or "",
-            "city": "",
-            "zip_code":  "",
-            "country": user.country or "",
-        }
-    })
+    return render(request, 'CheckoutSection')
 
 
 @staff_member_required
@@ -338,6 +318,11 @@ def admin_dashboard(request):
             .order_by("-stock_quantity")[:5]
         ),
 
+        "user_roles": list(
+            User.objects
+            .values("role")
+            .annotate(count=Count("id"))
+        ),
 
         "recent_orders": list(
             Transaction.objects
@@ -401,7 +386,9 @@ def customer_list_view(request):
             'id',
             'username',
             'email',
-
+            'country',
+            'role',
+            'is_approved',
             'date_joined',
         )
     )

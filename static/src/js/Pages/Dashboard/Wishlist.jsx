@@ -4,10 +4,12 @@ import { Head, usePage } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { useCart } from '../components/CartContext.jsx';
 import { currencies, useCurrency } from '../components/CurrencyContext.jsx';
-
-export default function Wishlist() {
+import { FiShoppingCart } from 'react-icons/fi';
+import { router } from '@inertiajs/react';
+import UserLayout from '../../Layouts/UserLayout.jsx'
+export default function Wishlist({ setIsCartOpen, isCartHovered, setIsCartHovered }) {
     const { wishlist = [] } = usePage().props;
-    const { cart, setCart, setIsCartOpen } = useCart();
+    const { cart, setCart } = useCart();
     const { selectedCurrency, setSelectedCurrency, convertAmount } = useCurrency();
 
     // Sync currency from localStorage
@@ -61,58 +63,52 @@ export default function Wishlist() {
     const perPage = 4;
     const totalPages = Math.ceil(wishlist.length / perPage);
 
+
+    const [localWishlist, setLocalWishlist] = useState(wishlist);
     const start = (currentPage - 1) * perPage;
-    const paged = wishlist.slice(start, start + perPage);
+    const paged = localWishlist.slice(start, start + perPage);
+
+
+    const handleRemoveFromWishlist = (wishlistId) => {
+        router.post(`/users/wishlist/${wishlistId}/`, {}, {
+            onSuccess: () => {
+                setLocalWishlist(prev => prev.filter(i => i.id !== wishlistId)); // match wishlist.id
+                toast.success('Removed from wishlist.');
+            },
+            onError: () => {
+                toast.error('Failed to remove item.');
+            },
+        });
+    };
+
+
+
+    const productCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+
 
     return (
-        <div className="flex min-h-screen bg-gray-100">
+        <UserLayout>
+            <div className="flex min-h-screen bg-gray-100">
             {/* Sidebar */}
-            <aside className="w-64 bg-white shadow-md p-4">
-                <h2 className="text-xl font-semibold mb-6">Mon Compte</h2>
-                <nav className="space-y-2">
-                    <Link href="/dashboard/profile" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-user mr-2"></i>
-                        Informations du profil
-                    </Link>
-                    <Link href="/dashboard/orders" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-box mr-2"></i>
-                        Ma commande
-                    </Link>
-                    <Link
-                        href="/dashboard/wishlist"
-                        className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded"
-                    >
-                        <i className="fas fa-heart mr-2" />
-                        Liste de souhaits
-                    </Link>
-                    <Link href="/dashboard/wallet" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-wallet mr-2"></i>
-                        Mon portefeuille
-                    </Link>
-                    <Link href="/dashboard/inbox" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-envelope mr-2"></i>
-                        Boîte de réception
-                    </Link>
-                    <Link href="/dashboard/support" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-headset mr-2"></i>
-                        Support Client
-                    </Link>
-                    <Link href="/dashboard/assistant" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-robot mr-2"></i>
-                        Assistant IA
-                    </Link>
-                    <Link href="/dashboard/comments" className="block w-full text-left px-3 py-2 hover:bg-gray-200 rounded">
-                        <i className="fas fa-comments mr-2"></i>
-                        Avis et commentaires
-                    </Link>
-                </nav>
-            </aside>
 
             {/* Main Content */}
             <main className="flex-1 p-6 mt-[-6rem]">
                 <Head title="Ma Liste de souhaits" />
                 <div className="p-4 mt-20 max-w-5xl mx-auto">
-                    <h1 className="text-2xl font-bold mb-6">Ma Liste de souhaits</h1>
+                    <div className="flex items-center justify-between mb-6">
+                        <h1 className="text-2xl font-bold">Ma Liste de souhaits</h1>
+
+                        <div className="relative cursor-pointer" onClick={() => setIsCartOpen(true)}>
+                            <FiShoppingCart className="text-green-500 text-2xl" />
+                            {productCount > 0 && (
+                                <span className="absolute -top-1 -right-2 bg-red-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                {productCount}
+            </span>
+                            )}
+                        </div>
+                    </div>
+
 
                     {wishlist.length === 0 ? (
                         <p className="text-center text-gray-500">Votre liste de souhaits est vide.</p>
@@ -160,16 +156,17 @@ export default function Wishlist() {
                                     <div className="flex flex-col space-y-2">
                                         <button
                                             onClick={() => handleAddToCart(item.product)}
-                                            className="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-800 transition"
+                                            className="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-800 transition cursor-pointer"
                                         >
                                             🛒 Ajouter au panier
                                         </button>
                                         <button
-                                            onClick={() => handleRemove(item.product.id)}
-                                            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
+                                            onClick={() => handleRemoveFromWishlist(item.id)}  // <-- use wishlist.id
+                                            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition cursor-pointer"
                                         >
                                             ❌ Supprimer
                                         </button>
+
                                     </div>
                                 </div>
                             ))}
@@ -198,5 +195,6 @@ export default function Wishlist() {
                 </div>
             </main>
         </div>
+        </UserLayout>
     );
 }

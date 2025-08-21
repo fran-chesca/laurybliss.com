@@ -2,7 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from product.models import Product  # adjust if product model is elsewhere
 from django.conf import settings
-
+from django.utils import timezone
 
 
 class User(AbstractUser):
@@ -11,7 +11,7 @@ class User(AbstractUser):
         ('staff','Staff'),
         ('viewer', 'Viewer'),
     )
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, null=True)
     is_approved = models.BooleanField(default=False)  # 🔥 Add this field
     full_name = models.CharField(max_length=255, blank=True, null=True)
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
@@ -19,6 +19,8 @@ class User(AbstractUser):
     gender = models.CharField(max_length=10, choices=(('Male', 'Male'), ('Female', 'Female')), blank=True, null=True)
     date_of_birth = models.DateField(blank=True, null=True)
     country = models.CharField(max_length=100, blank=True, null=True)
+    address = models.CharField(max_length=100, blank=True, null=True)
+
 
     def __str__(self):
         return self.username
@@ -113,3 +115,58 @@ class SupportContact(models.Model):
     def __str__(self):
         return f"Support Contact Info"
 
+class Comment(models.Model):
+    RATING_CHOICES = [
+        (1, '1 - Very Bad'),
+        (2, '2 - Bad'),
+        (3, '3 - Average'),
+        (4, '4 - Good'),
+        (5, '5 - Excellent'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='feedbacks')
+    rating = models.IntegerField(choices=RATING_CHOICES)
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} rated {self.rating}/5"
+
+
+class SupportConversation(models.Model):
+    STATUS_CHOICES = (
+        ('open', 'Open'),
+        ('closed', 'Closed'),
+    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='support_conversations')
+    subject = models.CharField(max_length=255)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_activity_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-last_activity_at']
+
+    def __str__(self):
+        return f"Conv #{self.id} - {self.subject} ({self.user})"
+
+
+class SupportMessage(models.Model):
+    SENDER_ROLE_CHOICES = (
+        ('user', 'User'),
+        ('admin', 'Admin'),
+    )
+
+    conversation = models.ForeignKey(SupportConversation, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    sender_role = models.CharField(max_length=10, choices=SENDER_ROLE_CHOICES)
+    body = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        who = self.sender.username if self.sender else self.sender_role
+        return f"Msg #{self.id} on Conv #{self.conversation.id} by {who}"

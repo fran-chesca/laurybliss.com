@@ -55,12 +55,12 @@ export default function UsersList() {
     // Handle search submit
     const handleSearch = (e) => {
         e.preventDefault();
-        router.get('/admin/users/', { search, page: 1 }, { preserveState: true, replace: true });
+        router.get('/admin/user/', { search, page: 1 }, { preserveState: true, replace: true });
     };
 
     // Pagination navigation
     const goToPage = (page) => {
-        router.get('/admin/users/', { ...filters, search, page }, { preserveState: true, replace: true });
+        router.get('/admin/user/', { ...filters, search, page }, { preserveState: true, replace: true });
     };
 
     const form = useForm();
@@ -70,7 +70,7 @@ export default function UsersList() {
         openConfirmModal(
             `Permanently delete ${user.username}? This cannot be undone.`,
             () => {
-                form.post(`/admin/users/${user.id}/delete/`, { _method: 'delete' }, {
+                form.post(`/admin/user/${user.id}/delete/`, { _method: 'delete' }, {
                     onSuccess: () => router.reload(),
                     onError: (errs) => openErrorModal(errs.non_field_errors?.[0] || 'Delete failed')
                 });
@@ -89,7 +89,7 @@ export default function UsersList() {
                     <h1 className="text-2xl font-bold">Users — Admins & Staff</h1>
                     {currentUser.is_superuser && (
                         <Link
-                            href="/admin/users/create"
+                            href="/admin/user/create"
                             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
                         >
                             Create Admin/Staff
@@ -114,7 +114,7 @@ export default function UsersList() {
                             type="button"
                             onClick={() => {
                                 setSearch('');
-                                router.get('/admin/users', { page: 1 }, { preserveState: true, replace: true });
+                                router.get('/admin/user', { page: 1 }, { preserveState: true, replace: true });
                             }}
                             className="bg-gray-200 px-3 py-2 rounded"
                         >
@@ -174,7 +174,7 @@ export default function UsersList() {
                                             {u.id !== currentUser.id && (
                                                 <div className="flex gap-2">
                                                     <Link
-                                                        href={`/admin/users/${u.id}/edit`}
+                                                        href={`/admin/user/${u.id}/edit`}
                                                         className="text-sm bg-blue-100 px-3 py-1 rounded hover:bg-blue-200"
                                                     >
                                                         Edit

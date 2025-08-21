@@ -12,6 +12,7 @@ export default function Customers({ customers }) {
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Username</th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Country</th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
                     </tr>
                     </thead>
@@ -21,6 +22,8 @@ export default function Customers({ customers }) {
                             <td className="px-4 py-3 text-sm text-gray-700">{cust.id}</td>
                             <td className="px-4 py-3 text-sm text-gray-700 truncate">{cust.username}</td>
                             <td className="px-4 py-3 text-sm text-gray-700 truncate">{cust.email}</td>
+                            <td className="px-4 py-3 text-sm text-gray-700 truncate">{cust.country}</td>
+
 
                             <td className="px-4 py-3 text-sm text-gray-700">{cust.date_joined}</td>
                         </tr>

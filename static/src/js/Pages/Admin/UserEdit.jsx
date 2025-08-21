@@ -46,7 +46,7 @@ export default function UserEdit() {
                     <h1 className="text-2xl font-bold">Edit User — {initialUser.username}</h1>
                     <div className="text-sm text-gray-600">ID: {initialUser.id}</div>
                     <Link
-                        href="/admin/users"
+                        href="/admin/user"
                         className="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300"
                     >
                         Back to Users

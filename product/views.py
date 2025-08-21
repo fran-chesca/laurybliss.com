@@ -1,3 +1,4 @@
+
 from inertia import render
 from django.http import JsonResponse, HttpResponseForbidden
 from django.views.decorators.csrf import csrf_exempt
@@ -10,7 +11,6 @@ from django.shortcuts import get_object_or_404
 from collections import defaultdict
 from django.db.models import Q, Avg, Count
 from django.views.decorators.http import require_GET
-from datetime import datetime
 from django.utils import timezone
 from datetime import timedelta
 from django.views.decorators.http import require_POST
@@ -150,7 +150,7 @@ def product_detail(request, slug):
     try:
         p = (
             Product.objects
-            .select_related('category__parent', 'seller', 'group')
+            .select_related('category__parent', 'group')
             .prefetch_related('images', 'reviews__author', 'reviews__media_files')
             .get(slug=slug)
         )
@@ -229,7 +229,6 @@ def product_detail(request, slug):
             'price': float(g.price or 0),
             'original_price': float(g.original_price) if g.original_price else None,
             'images': [g.product_image.url] if g.product_image else [],
-            'seller': None,
             'reviews': [],
             'can_review': False,
             'relatedProducts': related_items,
@@ -296,7 +295,6 @@ def product_detail(request, slug):
         'price': float(p.price),
         'original_price': float(p.original_price) if p.original_price else None,
         'images': [img.image.url for img in p.images.all()],
-        'seller': p.seller.username if p.seller else None,
         'category': {
             'name': p.category.name,
             'parent': p.category.parent.name if p.category.parent else None,
@@ -363,9 +361,6 @@ def category_list(request):
 
 
 
-# views.py
-from django.http import JsonResponse
-from product.models import ProductVideo, Product
 
 def product_video_list(request):
     videos = ProductVideo.objects.select_related('product').all()
