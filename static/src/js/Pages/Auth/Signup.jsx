@@ -1,6 +1,6 @@
 // resources/js/Pages/Auth/Signup.jsx
 import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router,Link } from '@inertiajs/react';
 
 export default function Signup() {
     const [form, setForm] = useState({
@@ -8,7 +8,6 @@ export default function Signup() {
         email: '',
         password1: '',
         password2: '',
-        address: '',
     });
 
     const [errors, setErrors] = useState({});
@@ -41,15 +40,12 @@ export default function Signup() {
                 <input name="password2" type="password" value={form.password2} onChange={handleChange} placeholder="Confirm Password" className="w-full border p-2" />
                 {errors.password2 && <div className="text-red-500 text-sm">{errors.password2}</div>}
 
-                <textarea name="address" value={form.address} onChange={handleChange} placeholder="Address" className="w-full border p-2" />
-                {errors.address && <div className="text-red-500 text-sm">{errors.address}</div>}
-
                 <button type="submit" className="w-full p-2 bg-orange-500 cursor-pointer text-white rounded hover:bg-orange-300 focus:outline-none focus:ring focus:ring-blue-500"
                 >Sign Up</button>
             </form>
             <p className='mt-4 text-center'>
                 Already have an account?{' '}
-                <a href="/accounts/login/" className="text-green-300 hover:text-orange-300">Login</a>
+                <Link href="/accounts/login/" className="text-green-300 hover:text-orange-300">Login</Link>
             </p>
         </div>
         </div>

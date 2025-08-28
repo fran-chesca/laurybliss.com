@@ -123,7 +123,7 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                             YOUR CART ({totalQuantity})
                         </h2>
                         <button
-                            className="text-gray-500 hover:text-gray-700"
+                            className="text-gray-500 cursor-pointer hover:text-gray-700"
                             onClick={onClose}
                         >
                             ✕
@@ -203,7 +203,7 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                                         <div className="mt-3 flex justify-between items-center">
                                             <div className="flex items-center">
                                                 <button
-                                                    className="border px-2 py-1"
+                                                    className="border cursor-pointer px-2 py-1"
                                                     onClick={() =>
                                                         handleDecrementQuantity(product.id)
                                                     }
@@ -212,7 +212,7 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                                                 </button>
                                                 <span className="px-2">{product.quantity}</span>
                                                 <button
-                                                    className="border px-2 py-1"
+                                                    className="border cursor-pointer px-2 py-1"
                                                     onClick={() =>
                                                         handleIncrementQuantity(product.id)
                                                     }
@@ -267,7 +267,7 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                           </span>
                                                     <button
                                                         disabled={isLimitReached(p.id)}
-                                                        className={`bg-green-700 text-white px-4 py-2 ${
+                                                        className={`bg-green-700 cursor-pointer text-white px-4 py-2 ${
                                                             isLimitReached(p.id)
                                                                 ? 'opacity-50 cursor-not-allowed'
                                                                 : ''
@@ -303,7 +303,7 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                                 placeholder="eg. Discount Code"
                                 className="w-3/4 p-2 border rounded-l"
                             />
-                            <button className="w-1/4 bg-green-700 text-white rounded-r">
+                            <button className="w-1/4 bg-green-700 cursor-pointer text-white rounded-r">
                                 Apply
                             </button>
                         </div>
@@ -311,14 +311,14 @@ const ShopSection = ({ isOpen, onClose, selectedCategory }) => {
                         {/* NOTE: replaced Link with an auth-checking handler */}
                         <button
                             onClick={handleCheckoutClick}
-                            className="bg-green-700 text-white py-3 px-6 text-xl font-bold hover:bg-green-700 w-full flex items-center justify-center mb-3"
+                            className="bg-green-700 text-white py-3 px-6 text-xl font-bold hover:bg-green-700 w-full flex cursor-pointer items-center justify-center mb-3"
                         >
                             <i className="fas fa-lock mr-2"></i>
                             CHECKOUT • {selectedCurrency.symbol} {convertedSubtotal.toFixed(2)}
                         </button>
 
                         <Link href="/products">
-                            <button className="underline w-full text-center">
+                            <button className="underline cursor-pointer w-full text-center">
                                 CONTINUE SHOPPING
                             </button>
                         </Link>

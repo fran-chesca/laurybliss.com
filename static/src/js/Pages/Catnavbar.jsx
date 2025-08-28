@@ -12,14 +12,14 @@ const CategoryColumn = ({ title, categories = [], onClick, activeCategory }) => 
                 <li key={parent.id} className="mb-3">
                     <p className="text-sm font-semibold text-gray-700 mb-1">{parent.name}</p>
 
-                    <ul className="pl-3 space-y-1">
+                    <ul className="pl-3  space-y-1">
                         {(parent.children || []).map((child) => (
                             <li key={child.id}>
                                 <button
                                     type="button"
                                     onClick={() => onClick(child.name)}
                                     className={`text-left w-full ${
-                                        activeCategory === child.name ? 'font-bold text-black' : 'text-gray-600 hover:text-gray-900'
+                                        activeCategory === child.name ? 'font-bold cursor-pointer text-black' : 'text-gray-600 cursor-pointer hover:text-gray-900'
                                     }`}
                                 >
                                     {child.name}
