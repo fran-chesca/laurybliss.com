@@ -1,5 +1,6 @@
 import React from 'react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
+import DOMPurify from 'dompurify';
 
 export default function ProductDetail({ product }) {
     return (
@@ -7,7 +8,13 @@ export default function ProductDetail({ product }) {
             <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
                 <h1 className="text-2xl font-bold text-orange-600 mb-4">{product.title}</h1>
                 <p><strong>Category:</strong> {product.category}</p>
-                <p><strong>Description:</strong> {product.description}</p>
+                <div className="mt-2">
+                    <strong>Description:</strong>
+                    <div
+                        className="mt-1 border rounded p-3 prose max-w-none"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description || '') }}
+                    />
+                </div>
                 <p><strong>Introduction:</strong> {product.introduction}</p>
                 <p><strong>Price:</strong> ${product.price}</p>
                 {product.original_price && (

@@ -170,3 +170,19 @@ class SupportMessage(models.Model):
     def __str__(self):
         who = self.sender.username if self.sender else self.sender_role
         return f"Msg #{self.id} on Conv #{self.conversation.id} by {who}"
+
+
+class UserAuditLog(models.Model):
+    ACTION_CHOICES = (
+        ('deactivate', 'Deactivate'),
+        ('restore', 'Restore'),
+        ('delete', 'Delete'),
+    )
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='performed_user_actions')
+    target = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='audit_entries')
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+    metadata = models.JSONField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.action} by {getattr(self.actor, 'username', 'system')} on {getattr(self.target, 'username', '?')}"

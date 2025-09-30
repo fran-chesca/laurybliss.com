@@ -47,12 +47,25 @@ def signup_view(request):
         else request.POST
     )
 
+    # Instantiate form (request is passed to try_save, not the constructor)
     form = CustomSignupForm(data=data)
 
     if form.is_valid():
-        user = form.save(request)
-        send_email_confirmation(request, user, signup=True)
-        return redirect("email_sent")  # Inertia redirect
+        # Follow allauth's v65+ API: try_save returns (user, response)
+        try:
+            user, resp = form.try_save(request)
+        except Exception as e:
+            logger = logging.getLogger(__name__)
+            logger.exception("Signup try_save failed: %s", e)
+            return render(
+                request,
+                "Auth/Signup",
+                props={"errors": {"__all__": [{"message": "Internal error during signup."}]}},
+            )
+        if resp:
+            # allauth wants to control the response (redirect / stage)
+            return resp
+        return redirect("email_sent")  # fallback
 
     # Return Inertia-compatible error structure
     return render(
@@ -67,6 +80,46 @@ def signup_view(request):
 def email_sent_view(request):
     # Simple page asking user to check their inbox
     return render(request, "Auth/EmailSent")
+
+
+@csrf_protect
+@require_http_methods(["POST"])
+def resend_confirmation_view(request):
+    """
+    Resend email confirmation to the given email.
+    Body accepts JSON {"email": "..."} or form-encoded.
+    Returns JSON {ok: true} on success
+    """
+    try:
+        payload = (
+            json.loads(request.body.decode("utf-8"))
+            if request.content_type == "application/json"
+            else request.POST
+        )
+        email = (payload.get("email") or "").strip().lower()
+        if not email:
+            return JsonResponse({"error": "Email is required."}, status=400)
+
+        from allauth.account.models import EmailAddress, EmailConfirmation
+
+        ea = EmailAddress.objects.filter(email__iexact=email).order_by("-id").first()
+        if not ea:
+            return JsonResponse({"error": "No account found for this email."}, status=404)
+        if ea.verified:
+            return JsonResponse({"ok": True, "alreadyVerified": True})
+
+        confirmation = EmailConfirmation.create(ea)
+        confirmation.send(request=request, signup=True)
+        return JsonResponse({"ok": True})
+    except Exception as e:
+        logger.exception("resend_confirmation_view error: %s", e)
+        return JsonResponse({"error": "Internal error"}, status=500)
+
+
+@csrf_protect
+@require_http_methods(["GET"])
+def forgot_password_view(request):
+    return render(request, "Auth/ForgotPassword")
 
 
 

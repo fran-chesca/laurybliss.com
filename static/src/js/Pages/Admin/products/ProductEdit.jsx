@@ -1,6 +1,36 @@
 import React, { useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout.jsx';
+import { Editor } from "@tinymce/tinymce-react";
+
+// Local TinyMCE bundle (no API key, no CDN)
+import 'tinymce/tinymce';
+import 'tinymce/icons/default';
+import 'tinymce/themes/silver';
+import 'tinymce/models/dom';
+
+// Plugins
+import 'tinymce/plugins/advlist';
+import 'tinymce/plugins/autolink';
+import 'tinymce/plugins/lists';
+import 'tinymce/plugins/link';
+import 'tinymce/plugins/image';
+import 'tinymce/plugins/charmap';
+import 'tinymce/plugins/preview';
+import 'tinymce/plugins/anchor';
+import 'tinymce/plugins/searchreplace';
+import 'tinymce/plugins/visualblocks';
+import 'tinymce/plugins/code';
+import 'tinymce/plugins/fullscreen';
+import 'tinymce/plugins/insertdatetime';
+import 'tinymce/plugins/media';
+import 'tinymce/plugins/table';
+import 'tinymce/plugins/help';
+import 'tinymce/plugins/wordcount';
+
+// Styles
+import 'tinymce/skins/ui/oxide/skin.min.css';
+import 'tinymce/skins/content/default/content.min.css';
 
 export default function EditProduct() {
     const { product, categories, groups, sellers, auth } = usePage().props;
@@ -158,7 +188,27 @@ export default function EditProduct() {
 
                             <div className="col-span-2">
                                 <label className="block mb-1 font-semibold">Description</label>
-                                <textarea name="description" value={formData.description} onChange={handleChange} className="w-full border p-2 rounded" rows="3" />
+                                <Editor
+                                    value={formData.description}
+                                    onEditorChange={(content) => setFormData({ ...formData, description: content })}
+                                    init={{
+                                        license_key: 'gpl',
+                                        skin: false,
+                                        content_css: false,
+                                        height: 320,
+                                        menubar: false,
+                                        plugins: [
+                                            'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                                            'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                                            'insertdatetime', 'media', 'table', 'help', 'wordcount'
+                                        ],
+                                        toolbar:
+                                            'undo redo | blocks | bold italic underline | ' +
+                                            'alignleft aligncenter alignright alignjustify | ' +
+                                            'bullist numlist outdent indent | removeformat | help',
+                                        content_style: 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }'
+                                    }}
+                                />
                             </div>
 
                             <div className="col-span-2">

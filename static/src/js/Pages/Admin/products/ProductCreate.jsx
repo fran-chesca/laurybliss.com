@@ -1,6 +1,36 @@
 import React, { useState } from "react";
 import { router } from "@inertiajs/react";
 import AdminLayout from "../../../Layouts/AdminLayout.jsx";
+import { Editor } from "@tinymce/tinymce-react";
+
+// Use local TinyMCE (no API key banner)
+import 'tinymce/tinymce';
+import 'tinymce/icons/default';
+import 'tinymce/themes/silver';
+import 'tinymce/models/dom';
+
+// Core plugins we enable
+import 'tinymce/plugins/advlist';
+import 'tinymce/plugins/autolink';
+import 'tinymce/plugins/lists';
+import 'tinymce/plugins/link';
+import 'tinymce/plugins/image';
+import 'tinymce/plugins/charmap';
+import 'tinymce/plugins/preview';
+import 'tinymce/plugins/anchor';
+import 'tinymce/plugins/searchreplace';
+import 'tinymce/plugins/visualblocks';
+import 'tinymce/plugins/code';
+import 'tinymce/plugins/fullscreen';
+import 'tinymce/plugins/insertdatetime';
+import 'tinymce/plugins/media';
+import 'tinymce/plugins/table';
+import 'tinymce/plugins/help';
+import 'tinymce/plugins/wordcount';
+
+// TinyMCE styles (so the editor looks correct when bundled)
+import 'tinymce/skins/ui/oxide/skin.min.css';
+import 'tinymce/skins/content/default/content.min.css';
 
 export default function CreateProduct({ categories = [], groups = [], sellers = [] }) {
     const [form, setForm] = useState({
@@ -108,14 +138,34 @@ export default function CreateProduct({ categories = [], groups = [], sellers = 
                     </select>
                 </div>
 
-                <textarea
-                    name="description"
-                    placeholder="Product Description"
-                    value={form.description}
-                    onChange={handleChange}
-                    className="w-full p-2 border rounded"
-                    rows={4}
-                />
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Product Description
+                    </label>
+                    <Editor
+                        value={form.description}
+                        onEditorChange={(content) => setForm({ ...form, description: content })}
+                        init={{
+                            license_key: 'gpl',
+                            // We import TinyMCE skin/content CSS via ESM, so disable auto-loading
+                            // to prevent missing assets/paths under Vite.
+                            skin: false,
+                            content_css: false,
+                            height: 320,
+                            menubar: false,
+                            plugins: [
+                                "advlist", "autolink", "lists", "link", "image", "charmap", "preview",
+                                "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
+                                "insertdatetime", "media", "table", "help", "wordcount"
+                            ],
+                            toolbar:
+                                "undo redo | blocks | bold italic underline | " +
+                                "alignleft aligncenter alignright alignjustify | " +
+                                "bullist numlist outdent indent | removeformat | help",
+                            content_style: 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }'
+                        }}
+                    />
+                </div>
 
                 <textarea
                     name="introduction"

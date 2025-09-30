@@ -9,6 +9,7 @@ import { Toaster } from 'react-hot-toast';
 import { useCart } from './CartContext.jsx';
 import GlobalLoadingProvider from './GlobalLoadingProvider.jsx';
 import FlashHandler from './FlashHandler.jsx';
+import AssistantWidget from './AssistantWidget.jsx';
 
 
 import {FilterProvider} from "./FilterContext.jsx";
@@ -194,6 +195,7 @@ export default function AppLayout({ children }) {
                                     filteredProducts={filteredProducts}
                                 />
                             ))}
+                        <AssistantWidget />
                     </FilterProvider>
             </GlobalLoadingProvider>
 

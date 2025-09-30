@@ -1,84 +1,66 @@
 import React from 'react';
-import { usePage } from '@inertiajs/react';
-import { Head, Link } from '@inertiajs/react';
+import { usePage, Head, Link } from '@inertiajs/react';
+import { Mail, Phone, Calendar, MapPin, Shield } from 'lucide-react';
 import UserLayout from '../../Layouts/UserLayout.jsx'
+
 export default function Profile() {
-    const { auth } = usePage().props;
-    const user = auth?.user || {};
+  const { auth } = usePage().props;
+  const user = auth?.user || {};
 
-    // Debug: Remove this after fix
+  const infoItem = (label, value, Icon) => (
+    <div className="flex items-center gap-3 p-3 rounded-lg bg-white/60 border border-gray-100">
+      {Icon && <Icon className="w-4 h-4 text-emerald-600" />}
+      <span className="text-sm text-gray-500">{label}</span>
+      <span className="ml-auto text-sm font-medium text-gray-800">{value || '—'}</span>
+    </div>
+  );
 
-    return (
-        <UserLayout>
-            <Head title="Informations du profil" />
-            {/* Debug: Show warning in UI */}
+  return (
+    <UserLayout>
+      <Head title="Mon profil" />
+      <div className="max-w-5xl mx-auto">
+        <div className="bg-white/80 backdrop-blur-md border border-gray-100 rounded-2xl shadow-sm p-6 mb-6 flex items-center gap-6">
+          <img
+            src={user.profile_picture || `https://i.pravatar.cc/120?u=${user.username}`}
+            alt="Avatar"
+            className="w-20 h-20 rounded-full object-cover border"
+          />
+          <div className="min-w-0">
+            <p className="text-xl font-semibold text-gray-900 truncate">{user.full_name || user.username}</p>
+            <p className="text-sm text-gray-600 truncate">{user.email}</p>
+            <p className="text-xs text-gray-500">Membre depuis {user.date_joined ? new Date(user.date_joined).toLocaleDateString() : '—'}</p>
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <Link href="/users/profile/edit" className="inline-flex items-center rounded-lg bg-gradient-to-r from-emerald-500 to-orange-500 text-white px-4 py-2 text-sm hover:opacity-95">Modifier</Link>
+            <Link href="/users/profile/password" className="inline-flex items-center rounded-lg bg-white border border-gray-200 text-gray-800 px-4 py-2 text-sm hover:bg-gray-50">Mot de passe</Link>
+          </div>
+        </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-700">Informations personnelles</h3>
+            {infoItem("Nom d'utilisateur", user.username)}
+            {infoItem('Nom complet', user.full_name)}
+            {infoItem('Email', user.email, Mail)}
+            {infoItem('Téléphone', user.phone, Phone)}
+            {infoItem('Genre', user.gender)}
+            {infoItem('Date de naissance', user.date_of_birth, Calendar)}
+            {infoItem('Pays', user.country, MapPin)}
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-700">Compte</h3>
+            {infoItem('Rôle', user.role || 'Utilisateur', Shield)}
+            {infoItem('Statut', (user.is_active ? 'Actif' : 'Inactif'))}
+            {infoItem('Dernière connexion', user.last_login ? new Date(user.last_login).toLocaleString() : '—', Calendar)}
+          </div>
+        </div>
 
-            <div className="p-6 mt-0 max-w-20xl h-140 mx-auto bg-white rounded shadow">
-                <h1 className="text-2xl font-bold mb-6">Informations du profil</h1>
-
-                {/* Profile Overview */}
-                <div className="flex items-center gap-6 mb-6">
-                    <img
-                        src={user.profile_picture || '/default-avatar.png'}
-                        alt="Profile"
-                        className="w-20 h-20 rounded-full object-cover border"
-                    />
-                    <div>
-                        <p className="text-xl font-semibold">{user.full_name || user.username}</p>
-                        <p className="text-gray-600">{user.email}</p>
-                        <p className="text-sm text-gray-500">Membre depuis: {new Date(user.date_joined).toLocaleDateString()}</p>
-                    </div>
-                    <Link href="/users/profile/edit" className="ml-auto bg-green-600 text-white px-4 py-2 rounded hover:bg-green-500">
-                        Modifier le profil
-                    </Link>
-                </div>
-
-                {/* Personal Info */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h2 className="font-semibold mb-2">Informations personnelles</h2>
-                        <ul className="text-gray-700 space-y-1">
-                            <li>Nom d'utilisateur: <span className="font-medium">{user.username}</span></li>
-                            <li>Nom complet: <span className="font-medium">{user.full_name || '—'}</span></li>
-                            <li>Email: <span className="font-medium">{user.email}</span></li>
-                            <li>Téléphone: <span className="font-medium">{user.phone || '—'}</span></li>
-                            <li>Genre: <span className="font-medium">{user.gender || '—'}</span></li>
-                            <li>Date de naissance: <span className="font-medium">{user.date_of_birth || '—'}</span></li>
-                            <li>Pays: <span className="font-medium">{user.country || '—'}</span></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2 className="font-semibold mb-2">Paramètres du compte</h2>
-                        <ul className="text-gray-700 space-y-1">
-                            <li>Type de compte: <span className="font-medium">{user.role || 'Utilisateur'}</span></li>
-                            <li>Status: <span className="font-medium">{user.status || 'Actif'}</span></li>
-                            <li>Dernière connexion: <span className="font-medium">{new Date(user.last_login).toLocaleString()}</span></li>
-                        </ul>
-                    </div>
-                </div>
-
-                {/* Settings Links */}
-                <div className="mt-6 border-t pt-4 flex gap-4 flex-wrap">
-                    <Link
-                        type="button"
-                        href="/users/profile/password"
-                        className="text-green-500 hover:underline"
-                    >
-                        Modifier le mot de passe
-                    </Link>
-
-                    <Link
-                        href="/users/settings/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-green-500 hover:underline"
-                    >
-                        Confidentialité
-                    </Link>
-                    <Link href="/accounts/logout" className="text-red-500 hover:underline">Logout</Link>
-                </div>
-            </div>
-        </UserLayout>
-    );
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/users/settings/privacy" className="inline-flex items-center rounded-lg bg-white border border-gray-200 text-gray-800 px-4 py-2 text-sm hover:bg-gray-50">Confidentialité</Link>
+          <Link href="/accounts/logout" className="inline-flex items-center rounded-lg bg-red-500 text-white px-4 py-2 text-sm hover:bg-red-600">Se déconnecter</Link>
+        </div>
+      </div>
+    </UserLayout>
+  );
 }
+

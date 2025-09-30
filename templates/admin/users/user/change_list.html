@@ -1,0 +1,24 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools %}
+  {{ block.super }}
+  {% if action_form %}
+    <form id="lb-bulk-delete-form" method="post" action="" style="display:inline; margin-left: 8px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete_selected_users" />
+      <button type="button" class="button" style="background:#dc2626;color:white;border-color:#dc2626"
+              onclick="(function(){
+                var form=document.getElementById('changelist-form');
+                if(!form){return;}
+                var selected=form.querySelectorAll('input.action-select:checked');
+                if(!selected.length){ alert('Sélectionnez au moins un utilisateur.'); return; }
+                var actionSel=form.querySelector('select[name=action]');
+                if(actionSel){ actionSel.value='delete_selected_users'; }
+                if(confirm('Supprimer les utilisateurs sélectionnés ?')){ form.submit(); }
+              })();">
+        Supprimer les sélectionnés
+      </button>
+    </form>
+  {% endif %}
+{% endblock %}
+

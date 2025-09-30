@@ -32,6 +32,9 @@ from django.views.decorators.csrf import csrf_protect
 import json
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
+import os
+import requests
+from django.db import connection
 
 def home(request):
     def serialize(prod):
@@ -831,3 +834,35 @@ def delete_user(request, user_id):
     return redirect(reverse("list_users"))
 
 
+def healthz(request):
+    """Health check for Django app and assistant upstream."""
+    # DB check
+    db_ok = True
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+    except Exception:
+        db_ok = False
+
+    # Assistant upstream status
+    try:
+        from config.view.assistant_api import _assistant_health_url
+        upstream_url = _assistant_health_url()
+    except Exception:
+        upstream_url = 'http://localhost:8010/healthz'
+    assistant = {'url': upstream_url, 'status': 'unknown'}
+    try:
+        r = requests.get(upstream_url, timeout=3)
+        assistant['status_code'] = r.status_code
+        assistant['status'] = 'ok' if r.status_code == 200 else 'down'
+    except requests.RequestException as e:
+        assistant['status'] = 'down'
+        assistant['error'] = str(e)
+
+    overall_ok = db_ok and assistant['status'] == 'ok'
+    return JsonResponse({
+        'status': 'ok' if overall_ok else 'degraded',
+        'db': 'ok' if db_ok else 'down',
+        'assistant': assistant,
+    }, status=200 if overall_ok else 503)

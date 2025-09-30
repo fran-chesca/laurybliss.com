@@ -17,7 +17,8 @@ from django.shortcuts import get_object_or_404
 
 from users.models import SupportConversation, SupportMessage
 from inertia import render
-from users.models import  Wishlist
+from users.models import  Wishlist, UserAuditLog
+from django.views.decorators.http import require_http_methods
 
 User = get_user_model()
 
@@ -93,6 +94,7 @@ def admin_user_detail(request, pk):
         "notifications": notifications_data
     })
 # LIST USERS
+@staff_member_required
 def admin_users_list(request):
     search_query = request.GET.get("search", "")
     status_filter = request.GET.get("status", "")
@@ -135,6 +137,19 @@ def admin_users_list(request):
             "search": search_query,
             "status": status_filter,
         },
+        "auth": {
+            "user": {
+                "id": request.user.id if request.user.is_authenticated else None,
+                "username": getattr(request.user, 'username', None),
+                "is_staff": getattr(request.user, 'is_staff', False),
+                "is_superuser": getattr(request.user, 'is_superuser', False),
+            },
+            "permissions": {
+                # Consider staff as allowed to delete by default (UX convenience)
+                "can_delete": (getattr(request.user, 'is_superuser', False) or getattr(request.user, 'is_staff', False) or (request.user.has_perm('users.delete_user') if request.user.is_authenticated else False)),
+                "can_change": (getattr(request.user, 'is_superuser', False) or (request.user.has_perm('users.change_user') if request.user.is_authenticated else False)),
+            }
+        }
     }
 
     return render(request, "Admin/users/Users", data)
@@ -244,10 +259,156 @@ def user_to_dict(user):
     }
 
 # DELETE USER
+@staff_member_required
+@require_http_methods(["POST", "DELETE", "GET"])  # allow GET for fallback but prefer POST/DELETE
 def admin_user_delete(request, pk):
-    user = get_object_or_404(User, pk=pk)
-    user.delete()
+    target = get_object_or_404(User, pk=pk)
+    # Do not allow deleting self or superusers
+    if target.is_superuser or (request.user.is_authenticated and target.pk == request.user.pk):
+        messages.warning(request, "You cannot delete this user.")
+        return redirect('admin_users_list')
+
+    target.delete()
+    try:
+        UserAuditLog.objects.create(actor=request.user if request.user.is_authenticated else None,
+                                    target=None, action='delete', metadata={'target_id': pk})
+    except Exception:
+        pass
     messages.success(request, "User deleted successfully")
+    return redirect('admin_users_list')
+
+
+@staff_member_required
+@require_http_methods(["POST"])  # bulk delete via POST only
+def admin_users_bulk_delete(request):
+    """Delete multiple users by IDs. Excludes superusers and current user."""
+    ids = []
+    if request.content_type == 'application/json':
+        try:
+            payload = json.loads(request.body.decode('utf-8'))
+            ids = payload.get('ids') or []
+        except Exception:
+            ids = []
+    else:
+        # Accept comma-separated 'ids' or multiple ids in POST
+        raw = request.POST.getlist('ids') or request.POST.get('ids')
+        if isinstance(raw, list):
+            ids = raw
+        elif isinstance(raw, str):
+            ids = [i for i in raw.split(',') if i]
+
+    ids = [int(i) for i in ids if str(i).isdigit()]
+    qs = User.objects.filter(pk__in=ids)
+    # Exclude protected
+    if request.user.is_authenticated:
+        qs = qs.exclude(pk=request.user.pk)
+    qs = qs.exclude(is_superuser=True)
+
+    count = qs.count()
+    if count:
+        ids_deleted = list(qs.values_list('pk', flat=True))
+        qs.delete()
+        try:
+            UserAuditLog.objects.create(
+                actor=request.user if request.user.is_authenticated else None,
+                target=None,
+                action='delete',
+                metadata={'ids': ids_deleted}
+            )
+        except Exception:
+            pass
+        messages.success(request, f"{count} user(s) deleted successfully.")
+    else:
+        messages.info(request, "No users deleted.")
+
+    return redirect('admin_users_list')
+
+
+# SOFT DELETE / RESTORE
+@staff_member_required
+@require_http_methods(["POST"])  # deactivate single user
+def admin_user_deactivate(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if target.is_superuser or (request.user.is_authenticated and target.pk == request.user.pk):
+        messages.warning(request, "You cannot deactivate this user.")
+        return redirect('admin_users_list')
+    target.is_active = False
+    target.save(update_fields=["is_active"])
+    try:
+        UserAuditLog.objects.create(actor=request.user if request.user.is_authenticated else None,
+                                    target=target, action='deactivate', metadata={})
+    except Exception:
+        pass
+    messages.success(request, "User deactivated.")
+    return redirect('admin_users_list')
+
+
+@staff_member_required
+@require_http_methods(["POST"])  # restore single user
+def admin_user_restore(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    target.is_active = True
+    target.save(update_fields=["is_active"])
+    try:
+        UserAuditLog.objects.create(actor=request.user if request.user.is_authenticated else None,
+                                    target=target, action='restore', metadata={})
+    except Exception:
+        pass
+    messages.success(request, "User restored.")
+    return redirect('admin_users_list')
+
+
+@staff_member_required
+@require_http_methods(["POST"])  # bulk deactivate
+def admin_users_bulk_deactivate(request):
+    ids = request.POST.getlist('ids') or []
+    if not ids and request.content_type == 'application/json':
+        try:
+            payload = json.loads(request.body.decode('utf-8'))
+            ids = payload.get('ids') or []
+        except Exception:
+            ids = []
+    ids = [int(i) for i in ids if str(i).isdigit()]
+    qs = User.objects.filter(pk__in=ids).exclude(is_superuser=True)
+    if request.user.is_authenticated:
+        qs = qs.exclude(pk=request.user.pk)
+    ids_list = list(qs.values_list('pk', flat=True))
+    count = qs.update(is_active=False)
+    if count:
+        try:
+            UserAuditLog.objects.create(actor=request.user if request.user.is_authenticated else None,
+                                        target=None, action='deactivate', metadata={'ids': ids_list})
+        except Exception:
+            pass
+        messages.success(request, f"{count} user(s) deactivated.")
+    else:
+        messages.info(request, "No users deactivated.")
+    return redirect('admin_users_list')
+
+
+@staff_member_required
+@require_http_methods(["POST"])  # bulk restore
+def admin_users_bulk_restore(request):
+    ids = request.POST.getlist('ids') or []
+    if not ids and request.content_type == 'application/json':
+        try:
+            payload = json.loads(request.body.decode('utf-8'))
+            ids = payload.get('ids') or []
+        except Exception:
+            ids = []
+    ids = [int(i) for i in ids if str(i).isdigit()]
+    qs = User.objects.filter(pk__in=ids)
+    ids_list = list(qs.values_list('pk', flat=True))
+    count = qs.update(is_active=True)
+    if count:
+        try:
+            UserAuditLog.objects.create(actor=request.user if request.user.is_authenticated else None,
+                                        target=None, action='restore', metadata={'ids': ids_list})
+        except Exception:
+            pass
+        messages.success(request, f"{count} user(s) restored.")
+    else:
+        messages.info(request, "No users restored.")
     return redirect('admin_users_list')
 
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import {FiArrowLeft, FiChevronDown, FiShoppingCart} from "react-icons/fi";
 import axios from 'axios';
 import { useCurrency } from "./CurrencyContext.jsx";
@@ -307,9 +308,12 @@ const TestimonialCarousel = () => {
                                             />
                                         </div>
                                         {showDescription && (
-                                            <p className="mt-3 text-sm text-gray-600">
-                                                {(viewedProduct ?? selectedVideo).description || 'No description available.'}
-                                            </p>
+                                            <div
+                                                className="mt-3 text-sm text-gray-600 prose max-w-none"
+                                                dangerouslySetInnerHTML={{
+                                                    __html: DOMPurify.sanitize((viewedProduct ?? selectedVideo).description || 'No description available.')
+                                                }}
+                                            />
                                         )}
 
                                     </div>

@@ -17,6 +17,25 @@ import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# --- Minimal .env loader (no extra dependency) ---
+def _load_env(dotenv_path: Path):
+    try:
+        if dotenv_path.exists():
+            for line in dotenv_path.read_text(encoding='utf-8').splitlines():
+                line = line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                if '=' not in line:
+                    continue
+                key, val = line.split('=', 1)
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                os.environ.setdefault(key, val)
+    except Exception:
+        pass
+
+_load_env(BASE_DIR / '.env')
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -104,16 +123,29 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'laurybliss',
-        'USER': 'root',
-        'PASSWORD': '',
-        'HOST': 'localhost',
-        'PORT': '3306',
+# Database configuration
+# Uses MySQL by default; can be switched to SQLite via env
+# Set DB_ENGINE=sqlite in .env for local development without MySQL
+DB_ENGINE = os.getenv('DB_ENGINE', 'mysql').lower()
+
+if DB_ENGINE in ('sqlite', 'sqlite3'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('MYSQL_DATABASE', 'laurybliss_db'),
+            'USER': os.getenv('MYSQL_USER', 'root'),
+            'PASSWORD': os.getenv('MYSQL_PASSWORD', ''),
+            'HOST': os.getenv('MYSQL_HOST', 'localhost'),
+            'PORT': os.getenv('MYSQL_PORT', '3306'),
+        }
+    }
 
 
 # Password validation
@@ -171,20 +203,31 @@ ACCOUNT_ADAPTER = 'users.adapter.CustomAccountAdapter'
 ACCOUNT_FORMS = {'signup': 'users.forms.CustomSignupForm'}
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
+LOGIN_URL = "/accounts/login/"
 
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_LOGIN_ATTEMPTS_LIMIT = 5
 ACCOUNT_LOGIN_ATTEMPTS_TIMEOUT = 300
 
-# Email via Gmail SMTP
+# Prefer explicit validation errors during signup rather than
+# silent/opaque responses that try to prevent user enumeration.
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_PREVENT_ENUMERATION = False
+
+# Email settings (use console backend in DEBUG to avoid SMTP issues during dev)
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_HOST_USER = 'sedrickottia5@gmail.com'
-EMAIL_HOST_PASSWORD = 'yecfwjluvsozvyji'      # Use an App Password if you have 2FA enabled
-EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = 'Laurybliss <sedrickottia5@gmail.com>'
-ADMIN_EMAIL = 'sedrickottia4@gmail.com'  # Where new-signup alerts go# (Later swap this out for your Gmail SMTP settings)
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'true').lower() in ('1','true','yes')
+
+# Pull sensitive values from environment/.env
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'laurybliss23@gmail.com')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')  # set via .env
+
+# Default sender matches authenticated user to avoid Gmail rejection
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', f'Laurybliss <{EMAIL_HOST_USER}>')
+ADMIN_EMAIL = os.getenv('ADMIN_EMAIL', EMAIL_HOST_USER)
 
 
 
@@ -199,8 +242,8 @@ CSRF_COOKIE_NAME = 'XSRF-TOKEN'
 
 DJANGO_VITE_ASSETS_PATH = BASE_DIR / "static"
 
-# If use HMR or not.
-DJANGO_VITE_DEV_MODE = DEBUG
+# If use HMR or not. Disable in this environment to avoid blank page if Vite dev server isn't running.
+DJANGO_VITE_DEV_MODE = False
 
 # Name of static files folder (after called python manage.py collectstatic)
 STATIC_ROOT = BASE_DIR / "collectedstatic"
@@ -209,6 +252,10 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
     DJANGO_VITE_ASSETS_PATH,
     ]
+
+# django-vite legacy settings to locate built assets
+DJANGO_VITE_STATIC_URL_PREFIX = 'dist'
+DJANGO_VITE_MANIFEST_PATH = BASE_DIR / 'static' / 'dist' / '.vite' / 'manifest.json'
 
 
 

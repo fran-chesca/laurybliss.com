@@ -1,24 +1,28 @@
 from django.urls import path, include
+from django.contrib import admin
 from users import views as user_views
 from django.conf import settings
 from django.conf.urls.static import static
 from config.views import home, custom_logout, about, checkout,admin_dashboard,contact
 from product.views import submit_review,category_list
 from . import views
-from config.view  import admin_products,auth,admin_categories,admin_transactions,admin_users,support_api
+from config.view  import admin_products,auth,admin_categories,admin_transactions,admin_users,support_api,assistant_api
 
 
 
 urlpatterns = [
     path('', home, name='home'),
+    path('healthz/', views.healthz, name='healthz'),
     path('accounts/pending/', user_views.pending_page, name='account_pending'),
     path('dashboard/', include('users.urls')),  # include all users URLs under /dashboard/
     path('dashboard/', user_views.dashboard_page, name='dashboard'),
 
     path("accounts/signup/", auth.signup_view, name="signup"),
     path("accounts/login/", auth.login_view, name="login"),
+    path("accounts/password/forgot/", auth.forgot_password_view, name="forgot_password"),
     path("accounts/profile", auth.profile_view, name="profile"),
     path("accounts/email-sent/", auth.email_sent_view, name="email_sent"),
+    path("accounts/resend-confirmation/", auth.resend_confirmation_view, name="resend_confirmation"),
     path("accounts/logout/", auth.logout_view, name="logout"),
 
 
@@ -33,6 +37,11 @@ urlpatterns = [
     path('admin/users/create/', admin_users.admin_user_create, name='admin_user_create'),
     path('admin/users/<int:pk>/edit/', admin_users.admin_user_edit, name='admin_user_edit'),
     path('admin/users/<int:pk>/delete/', admin_users.admin_user_delete, name='admin_user_delete'),
+    path('admin/users/<int:pk>/deactivate/', admin_users.admin_user_deactivate, name='admin_user_deactivate'),
+    path('admin/users/<int:pk>/restore/', admin_users.admin_user_restore, name='admin_user_restore'),
+    path('admin/users/bulk-delete/', admin_users.admin_users_bulk_delete, name='admin_users_bulk_delete'),
+    path('admin/users/bulk-deactivate/', admin_users.admin_users_bulk_deactivate, name='admin_users_bulk_deactivate'),
+    path('admin/users/bulk-restore/', admin_users.admin_users_bulk_restore, name='admin_users_bulk_restore'),
     path('admin/users/<int:pk>/', admin_users.admin_user_detail, name='admin_user_detail'),
     path('admin/support/', admin_users.support_admin_view, name='admin_support'),
     path('admin/support/reply/<int:conv_id>/', admin_users.support_admin_reply, name='admin_support_reply'),
@@ -107,6 +116,8 @@ urlpatterns = [
 
     path('products/', include('product.urls')),
     path('api/products/<slug:slug>/submit-review/', submit_review, name='submit_review'),
+    path('api/assistant/chat/', assistant_api.assistant_chat, name='assistant_chat'),
+    path('api/assistant/healthz/', assistant_api.assistant_healthz, name='assistant_healthz'),
     path('about/', about , name='about'),
     path('contact/', contact , name='contact'),
     path('checkout/', checkout, name='checkout'),
@@ -122,6 +133,14 @@ urlpatterns = [
 
 
 ]
+
+# Expose Django's built-in admin at /admin/ without breaking custom admin/* pages.
+# All custom admin/* routes are declared above; this catch-all goes last on purpose.
+# Ne pas exposer l’admin Django en prod: on la désactive en supprimant la route.
+# Si besoin ponctuel d'accès local, préférez un chemin obscurci et conditionné par DEBUG.
+# Exemple (commenté):
+# if settings.DEBUG:
+#     urlpatterns += [path('django-admin/', admin.site.urls)]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

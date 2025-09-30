@@ -13,6 +13,7 @@ import { currencies, useCurrency } from './components/CurrencyContext.jsx';
 import toast from "react-hot-toast";
 import { Pencil, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Play, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { formatDistanceToNowStrict } from 'date-fns';
+import DOMPurify from 'dompurify';
 
 
 SwiperCore.use([Navigation]);
@@ -387,7 +388,10 @@ export default function ProductDetail({ setIsCartOpen, isCartOpen }) {
                             showFullDescription ? 'max-h-[1000px] mt-4' : 'max-h-0'
                         }`}
                     >
-                        <p className="text-gray-700">{product.description}</p>
+                        <div
+                            className="prose max-w-none text-gray-700"
+                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description || '') }}
+                        />
                     </div>
                 </div>
 
