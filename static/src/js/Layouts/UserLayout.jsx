@@ -25,9 +25,7 @@ const NAV_SECTIONS = [
             { label: 'Profile', href: '/users/profile', icon: Users },
             { label: 'Mes commandes', href: '/users/orders', icon: NotepadText },
             { label: 'Liste de souhaits', href: '/users/wishlist', icon: Heart },
-            // link below goes to the shared /support/ route
             { label: 'Maya', href: '/maya', icon: Bot },
-
             { label: 'Boîte de réception', href: '/users/support/', icon: Mail },
             { label: 'Avis et commentaires', href: '/users/comments', icon: MessageCircle },
 

@@ -11,7 +11,6 @@ urlpatterns = [
 
     # path('wallet/', views.dashboard_wallet, name='dashboard_wallet'),
     path('inbox/', views.dashboard_inbox, name='dashboard_inbox'),
-    path('assistant/', views.dashboard_assistant, name='dashboard_assistant'),
     path('comments/', views.dashboard_comments, name='dashboard_comments'),
     path("support/", views.support_view, name="dashboard_support"),
 

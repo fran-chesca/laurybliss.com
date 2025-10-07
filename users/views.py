@@ -275,9 +275,7 @@ def remove_from_wishlist(request, id):
 
 
 
-@login_required
-def dashboard_assistant(request):
-    return render(request, "Dashboard/AssistantAI")
+
 
 
 
