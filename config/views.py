@@ -267,6 +267,9 @@ def about(request):
 def contact(request):
     return render(request, 'Contact')
 
+def maya(request):
+    return render(request, 'Maya')
+
 def checkout(request):
     if request.method == "GET":
         # Render checkout page
@@ -913,3 +916,4 @@ def healthz(request):
         'db': 'ok' if db_ok else 'down',
         'assistant': assistant,
     }, status=200 if overall_ok else 503)
+

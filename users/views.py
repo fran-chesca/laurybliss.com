@@ -281,8 +281,10 @@ def dashboard_assistant(request):
 
 
 
-@login_required
 
+
+
+@login_required
 def dashboard_comments(request):
     if request.method == 'POST':
         data = json.loads(request.body)  # Read JSON from Inertia

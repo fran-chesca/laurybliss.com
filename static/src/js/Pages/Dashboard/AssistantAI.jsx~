@@ -1,0 +1,162 @@
+import React, { useState, useEffect } from 'react';
+import { Head, usePage } from '@inertiajs/react';
+import UserLayout from '../../Layouts/UserLayout.jsx';
+
+export default function AssistantAI() {
+  const { flash, auth } = usePage().props;
+
+  // State
+  const [messages, setMessages] = useState([]); // [{ role: 'user'|'assistant', content: '...' }]
+  const [inputMessage, setInputMessage] = useState('');
+  const [threadId, setThreadId] = useState(() => {
+    // Generate or reuse thread_id (e.g., from localStorage or random)
+    return localStorage.getItem('maya_thread_id') || Math.random().toString(36).substring(2, 10);
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // Save thread_id to localStorage so conversation persists across reloads
+  useEffect(() => {
+    localStorage.setItem('maya_thread_id', threadId);
+  }, [threadId]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!inputMessage.trim() || loading) return;
+
+    const userMessage = inputMessage.trim();
+    setInputMessage('');
+    setLoading(true);
+    setError('');
+
+    // Add user message to UI immediately
+    const newMessages = [...messages, { role: 'user', content: userMessage }];
+    setMessages(newMessages);
+
+    try {
+      const response = await fetch('https://de963c7e2735.ngrok-free.app/api/v1/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: userMessage,
+          thread_id: threadId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Update thread_id in case backend changes it (unlikely, but safe)
+      if (data.thread_id && data.thread_id !== threadId) {
+        setThreadId(data.thread_id);
+      }
+
+      // Add assistant response
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: data.response },
+      ]);
+    } catch (err) {
+      setError('Failed to get response from Maya. Please try again.');
+      console.error('AI API Error:', err);
+      // Optionally add an error message as assistant reply
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.' },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startNewChat = () => {
+    setMessages([]);
+    const newId = Math.random().toString(36).substring(2, 10);
+    setThreadId(newId);
+    localStorage.setItem('maya_thread_id', newId);
+  };
+
+  return (
+      <UserLayout>
+        <Head title="Assistant AI" />
+
+        {flash?.success && (
+            <div className="bg-green-100 text-green-800 p-2 rounded mb-4">
+              {flash.success}
+            </div>
+        )}
+
+        <div className="flex min-h-screen bg-gray-100">
+          <main className="flex-1 p-6">
+            <div className="max-w-4xl mx-auto p-4 mt-6">
+              <div className="flex justify-between items-center mb-4">
+                <h1 className="text-2xl font-bold">Assistant AI — Maya</h1>
+                <button
+                    onClick={startNewChat}
+                    className="text-sm bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
+                >
+                  New Chat
+                </button>
+              </div>
+
+              {/* Chat Messages */}
+              <div className="bg-white rounded-lg shadow p-4 h-96 overflow-y-auto mb-4">
+                {messages.length === 0 ? (
+                    <div className="text-gray-500 italic">Start a conversation with Maya!</div>
+                ) : (
+                    messages.map((msg, index) => (
+                        <div
+                            key={index}
+                            className={`mb-3 p-3 rounded-lg ${
+                                msg.role === 'user'
+                                    ? 'bg-blue-100 ml-auto max-w-xs text-right'
+                                    : 'bg-gray-100 mr-auto max-w-md'
+                            }`}
+                        >
+                          {msg.content}
+                        </div>
+                    ))
+                )}
+                {loading && (
+                    <div className="bg-gray-100 p-3 rounded-lg max-w-md">
+                      Maya is typing...
+                    </div>
+                )}
+              </div>
+
+              {/* Error */}
+              {error && (
+                  <div className="bg-red-100 text-red-700 p-2 rounded mb-2">
+                    {error}
+                  </div>
+              )}
+
+              {/* Input Form */}
+              <form onSubmit={handleSubmit} className="flex gap-2">
+                <input
+                    type="text"
+                    value={inputMessage}
+                    onChange={(e) => setInputMessage(e.target.value)}
+                    placeholder="Ask Maya about beauty, skincare, or products..."
+                    className="flex-1 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    disabled={loading}
+                />
+                <button
+                    type="submit"
+                    disabled={!inputMessage.trim() || loading}
+                    className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:opacity-50"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
+          </main>
+        </div>
+      </UserLayout>
+  );
+}

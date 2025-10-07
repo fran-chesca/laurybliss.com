@@ -3,7 +3,7 @@ from django.contrib import admin
 from users import views as user_views
 from django.conf import settings
 from django.conf.urls.static import static
-from config.views import home, custom_logout, about, checkout,admin_dashboard,contact
+from config.views import home, custom_logout, about, checkout,admin_dashboard,contact,maya
 from product.views import submit_review,category_list
 from . import views
 from config.view  import admin_products,auth,admin_categories,admin_transactions,admin_users,support_api,assistant_api
@@ -120,6 +120,7 @@ urlpatterns = [
     path('api/assistant/healthz/', assistant_api.assistant_healthz, name='assistant_healthz'),
     path('about/', about , name='about'),
     path('contact/', contact , name='contact'),
+    path('maya/', maya, name='maya'),
     path('checkout/', checkout, name='checkout'),
     path('logout/', custom_logout, name='custom_logout'),
     path('accounts/', include('allauth.urls')),

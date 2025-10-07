@@ -40,6 +40,7 @@ export default function AppLayout({ children }) {
     const hideLayoutPatterns = [
         /^\/checkout$/,
         /^\/dashboard$/,
+        /^\/maya$/,
         /^\/users\/profile$/,
         /^\/users\/orders$/,
         /^\/users\/wishlist$/,

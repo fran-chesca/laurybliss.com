@@ -17,17 +17,22 @@ import {
 } from 'lucide-react'
 
 const NAV_SECTIONS = [
-  {
-    title: 'Mon espace',
-    links: [
-      { label: 'Profil', href: '/users/profile', icon: Users },
-      { label: 'Mes commandes', href: '/users/orders', icon: NotepadText },
-      { label: 'Favoris', href: '/users/wishlist', icon: Heart },
-      { label: 'Messages', href: '/users/support/', icon: Mail },
-      { label: 'Assistant IA', href: '/users/assistant', icon: Bot },
-      { label: 'Avis & commentaires', href: '/users/comments', icon: MessageCircle },
-    ],
-  },
+
+    {
+        title: 'Overview',
+        links: [
+
+            { label: 'Profile', href: '/users/profile', icon: Users },
+            { label: 'Mes commandes', href: '/users/orders', icon: NotepadText },
+            { label: 'Liste de souhaits', href: '/users/wishlist', icon: Heart },
+            // link below goes to the shared /support/ route
+            { label: 'Maya', href: '/maya', icon: Bot },
+
+            { label: 'Boîte de réception', href: '/users/support/', icon: Mail },
+            { label: 'Avis et commentaires', href: '/users/comments', icon: MessageCircle },
+
+        ],
+    },
 ]
 
 export default function UserLayout({ children, user }) {
