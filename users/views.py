@@ -39,7 +39,6 @@ def dashboard_page(request):
         "id": user.id,
         "username": user.username,
         "email": user.email,
-        "full_name": user.full_name,
         "phone": user.phone,
         "gender": user.gender,
         "date_of_birth": user.date_of_birth,
@@ -588,6 +587,8 @@ def edit_profile(request):
                 "user": {
                     "id": user.id,
                     "username": user.username,
+                    "first_name": getattr(user, "first_name", ""),
+                    "last_name": getattr(user, "last_name", ""),
                     "full_name": getattr(user, "full_name", ""),
                     "email": user.email,
                     "phone": getattr(user, "phone", ""),
@@ -618,7 +619,8 @@ def update_profile(request):
 
         # ✅ Update fields
         user.username = request.POST.get("username", "").strip()
-        user.full_name = request.POST.get("full_name", "").strip()
+        user.first_name = request.POST.get("first_name", "").strip()
+        user.last_name = request.POST.get("last_name", "").strip()
         user.email = request.POST.get("email", "").strip()
         user.phone = request.POST.get("phone", "").strip()
         user.gender = request.POST.get("gender", "").strip()

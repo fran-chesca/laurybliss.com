@@ -13,7 +13,8 @@ export default function Edit({ onNavigate }) {
 
     const { data, setData, post, processing, errors } = useForm({
         username: user.username || '',
-        full_name: user.full_name || '',
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
         email: user.email || '',
         phone: user.phone || '',
         gender: user.gender || '',
@@ -36,7 +37,8 @@ export default function Edit({ onNavigate }) {
 
         const formData = new FormData();
         formData.append('username', data.username);
-        formData.append('full_name', data.full_name);
+        formData.append('first_name', data.first_name);
+        formData.append('last_name', data.last_name);
         formData.append('email', data.email);
         formData.append('phone', data.phone);
         formData.append('gender', data.gender);
@@ -114,18 +116,31 @@ export default function Edit({ onNavigate }) {
                                     <div className="text-red-500 text-sm">{errors.username}</div>
                                 )}
                             </div>
-
-                            {/* Full Name */}
+                            {/* First Name */}
                             <div>
-                                <label className="block font-medium mb-1">Nom complet</label>
+                                <label className="block font-medium mb-1">Prénom</label>
                                 <input
                                     type="text"
-                                    value={data.full_name}
-                                    onChange={(e) => setData('full_name', e.target.value)}
+                                    value={data.first_name}
+                                    onChange={(e) => setData('first_name', e.target.value)}
                                     className="border rounded w-full p-2"
                                 />
-                                {errors.full_name && (
-                                    <div className="text-red-500 text-sm">{errors.full_name}</div>
+                                {errors.first_name && (
+                                    <div className="text-red-500 text-sm">{errors.first_name}</div>
+                                )}
+                            </div>
+
+                            {/* Last Name */}
+                            <div>
+                                <label className="block font-medium mb-1">Nom de famille</label>
+                                <input
+                                    type="text"
+                                    value={data.last_name}
+                                    onChange={(e) => setData('last_name', e.target.value)}
+                                    className="border rounded w-full p-2"
+                                />
+                                {errors.last_name && (
+                                    <div className="text-red-500 text-sm">{errors.last_name}</div>
                                 )}
                             </div>
 

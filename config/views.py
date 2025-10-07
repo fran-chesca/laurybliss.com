@@ -19,6 +19,7 @@ from django.utils import timezone
 from django.views import View
 from django.http import JsonResponse,  HttpResponseNotAllowed
 
+
 from datetime import timedelta
 from django.shortcuts import redirect
 from django.shortcuts import get_object_or_404
@@ -267,7 +268,53 @@ def contact(request):
     return render(request, 'Contact')
 
 def checkout(request):
-    return render(request, 'CheckoutSection')
+    if request.method == "GET":
+        # Render checkout page
+        return render(request, "CheckoutSection", {
+            "user": {
+                "first_name": request.user.first_name,
+                "last_name": request.user.last_name,
+                "email": request.user.email,
+                "phone": getattr(request.user, 'phone', ''),
+                "country": getattr(request.user, 'country', ''),
+            }
+        })
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            shipping = data.get('shipping', {})
+            items = data.get('items', [])
+
+            # Validate input
+            if not shipping.get('current_address') or not shipping.get('city'):
+                return JsonResponse({"error": "Address and city are required."}, status=400)
+
+            if not items:
+                return JsonResponse({"error": "No items in order."}, status=400)
+
+            # Loop through cart items and create transactions
+            for item in items:
+                product_id = item.get('id')
+                quantity = int(item.get('quantity', 1))
+                product = Product.objects.get(id=product_id)
+                total_amount = product.price * quantity
+
+                Transaction.objects.create(
+                    buyer=request.user,
+                    product=product,
+                    quantity=quantity,
+                    total_amount=total_amount,
+                    current_address=shipping['current_address'],
+                    city=shipping['city'],
+                    email=request.user.email,
+                    phone=getattr(request.user, 'phone', ''),
+                    country=getattr(request.user, 'country', '')
+                )
+
+            return JsonResponse({"success": True})
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
 
 
 def admin_dashboard(request):

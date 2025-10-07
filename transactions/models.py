@@ -39,15 +39,19 @@ class Transaction(models.Model):
         default='pending'
     )
 
-    # Shipping/contact info:
+
+
+    # Shipping/contact info (auto-filled from user model except for address and city)
+    current_address = models.TextField()  # user provides this
+    city = models.CharField(max_length=100)  # user provides this
+
+
+    # auto-populated fields (from user model)
+    email = models.EmailField(blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
     first_name = models.CharField(max_length=100, blank=True, null=True)
-    last_name  = models.CharField(max_length=100, blank=True, null=True)
-    email      = models.EmailField( blank=True, null=True)
-    phone      = models.CharField(max_length=20, blank=True, null=True)
-    address    = models.TextField( blank=True, null=True)
-    city       = models.CharField(max_length=100, blank=True, null=True)
-    zip_code   = models.CharField(max_length=20, blank=True, null=True)
-    country    = models.CharField(max_length=100, blank=True, null=True)
+    last_name = models.CharField(max_length=100, blank=True, null=True)
+    country = models.CharField(max_length=100, blank=True, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 

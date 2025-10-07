@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useCart } from "./components/CartContext.jsx";
 import { useCurrency } from './components/CurrencyContext.jsx';
-import { Link } from "@inertiajs/react";
+import { Link, usePage  } from "@inertiajs/react";
 import SuccessModal from "./components/SuccessModal.jsx";
 import {FaHandPaper} from "react-icons/fa";
 
@@ -18,7 +18,8 @@ const CheckoutSection = () => {
 
     const [isTaxesExpanded, setIsTaxesExpanded] = useState(false);
     const [isAttentionExpanded, setIsAttentionExpanded] = useState(false);
-
+    const { props } = usePage();
+    const user = props.auth?.user || {};
     // We no longer need paymentMethod state—it's always COD.
     // const [selectedMethod, setSelectedMethod] = useState('card');
 
@@ -28,16 +29,11 @@ const CheckoutSection = () => {
         return saved
             ? JSON.parse(saved)
             : {
-                first_name: '',
-                last_name: '',
-                email: '',
-                phone: '',
-                address: '',
+                current_address: '',
                 city: '',
-                zip: '',
-                country: '',
             };
     });
+
 
     // Persist shipping info
     useEffect(() => {
@@ -50,33 +46,11 @@ const CheckoutSection = () => {
             [field]: value,
         }));
     };
-
-    const calculateTotalItems = () => cart.reduce((sum, item) => sum + item.quantity, 0);
-
-    const isDiscountFilled = (discountCode || '').trim().length > 0;
-
-    const { selectedCurrency, convertAmount } = useCurrency();
-    const subtotalUSD = calculateSubtotal(); // base subtotal in USD
-    const converted = convertAmount(subtotalUSD, selectedCurrency.code);
-
-    const [placingOrder, setPlacingOrder] = useState(false);
-    const [orderError, setOrderError] = useState(null);
-    const [orderSuccess, setOrderSuccess] = useState(false);
-
     const handlePlaceOrder = async () => {
         setOrderError(null);
 
         // Simple front-end validation
-        const required = [
-            'first_name',
-            'last_name',
-            'email',
-            'phone',
-            'address',
-            'city',
-            'zip',
-            'country',
-        ];
+        const required = ['current_address', 'city'];
         for (let field of required) {
             if (!shippingInfo[field]?.trim()) {
                 setOrderError(`"${field.replace('_', ' ')}" is required.`);
@@ -99,6 +73,7 @@ const CheckoutSection = () => {
                 quantity: item.quantity,
             })),
         };
+
         console.log('Placing order payload:', JSON.stringify(payload, null, 2));
 
         try {
@@ -127,14 +102,8 @@ const CheckoutSection = () => {
                 // Clear cart and shipping info
                 clearCart();
                 setShippingInfo({
-                    first_name: '',
-                    last_name: '',
-                    email: '',
-                    phone: '',
-                    address: '',
+                    current_address: '',
                     city: '',
-                    zip: '',
-                    country: '',
                 });
                 setDiscountCode('');
 
@@ -151,6 +120,19 @@ const CheckoutSection = () => {
             setPlacingOrder(false);
         }
     };
+
+    const calculateTotalItems = () => cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    const isDiscountFilled = (discountCode || '').trim().length > 0;
+
+    const { selectedCurrency, convertAmount } = useCurrency();
+    const subtotalUSD = calculateSubtotal(); // base subtotal in USD
+    const converted = convertAmount(subtotalUSD, selectedCurrency.code);
+
+    const [placingOrder, setPlacingOrder] = useState(false);
+    const [orderError, setOrderError] = useState(null);
+    const [orderSuccess, setOrderSuccess] = useState(false);
+
 
 
 
@@ -343,104 +325,71 @@ const CheckoutSection = () => {
                     <div className="mb-10">
                         <div className="mb-10">
                             <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-2xl font-bold">Contact &amp; Delivery</h2>
+                                <h2 className="text-2xl font-bold">Contact & Delivery</h2>
                             </div>
-                            {/* First + Last Name */}
-                            <div className="grid grid-cols-2 gap-4 mb-4">
-                                <input
-                                    type="text"
-                                    placeholder="First name"
-                                    value={shippingInfo.first_name}
-                                    onChange={(e) => handleShippingChange('first_name', e.target.value)}
-                                    className="w-full p-3 border border-gray-300 rounded-lg"
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="Last name"
-                                    value={shippingInfo.last_name}
-                                    onChange={(e) => handleShippingChange('last_name', e.target.value)}
-                                    className="w-full p-3 border border-gray-300 rounded-lg"
-                                />
-                            </div>
-                            {/* Email */}
+
+                            {/* Email (read-only) */}
                             <input
                                 type="email"
-                                placeholder="Email"
-                                value={shippingInfo.email}
-                                onChange={(e) => handleShippingChange('email', e.target.value)}
-                                className="w-full p-3 border border-gray-300 rounded-lg mb-4"
+                                value={user.email || ''}
+                                readOnly
+                                className="w-full p-3 border border-gray-300 rounded-lg mb-4 bg-gray-100"
                             />
-                            {/* Phone */}
-                            <div className="relative mb-4">
-                                <input
-                                    type="tel"
-                                    placeholder="Phone"
-                                    value={shippingInfo.phone}
-                                    onChange={(e) => handleShippingChange('phone', e.target.value)}
-                                    className="w-full p-3 pr-12 border border-gray-300 rounded-lg"
-                                />
-                                <div className="absolute inset-y-0 right-8 flex items-center group">
-                                    <svg
-                                        className="w-5 h-5 text-gray-400 cursor-pointer"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth="2"
-                                            d="M8.22 9.22a4 4 0 117.56 2.12c-.43.68-1.11 1.11-1.56 1.47-.57.45-.97.88-1 1.54v.25m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                                        />
-                                    </svg>
-                                    <div className="absolute hidden group-hover:block w-[8rem] p-2 bg-gray-800 text-white text-xs text-center rounded-lg shadow-lg bottom-full right-[-2rem] z-10">
-                                        In case we need to contact you about your order
-                                        <div className="absolute bottom-0 right-10 w-2 h-2 bg-gray-800 rotate-45 transform translate-y-1/2"></div>
-                                    </div>
-                                </div>
-                            </div>
+
+                            {/* Phone (read-only) */}
+                            <input
+                                type="tel"
+                                placeholder="Phone Number"
+                                value={user.phone || ''}
+                                readOnly
+                                className="w-full p-3 border border-gray-300 rounded-lg mb-4 bg-gray-100"
+                            />
+
+                            {/* Full Name (read-only) */}
+                            <input
+                                type="text"
+                                placeholder="First Name"
+                                value={user.first_name || ''}
+                                readOnly
+                                className="w-full p-3 border border-gray-300 rounded-lg mb-4 bg-gray-100"
+                            />
+
+                            <input
+                                type="text"
+                                placeholder="Last Name"
+                                value={user.last_name || ''}
+                                readOnly
+                                className="w-full p-3 border border-gray-300 rounded-lg mb-4 bg-gray-100"
+                            />
+
+                            {/* Country (read-only) */}
+                            <input
+                                type="text"
+                                placeholder="Country"
+                                value={user.country || ''}
+                                readOnly
+                                className="w-full p-3 border border-gray-300 rounded-lg mb-4 bg-gray-100"
+                            />
 
                             {/* Address (full width) */}
                             <input
                                 type="text"
-                                placeholder="Address"
-                                value={shippingInfo.address}
-                                onChange={(e) => handleShippingChange('address', e.target.value)}
+                                placeholder="Current Address"
+                                value={shippingInfo.current_address}
+                                onChange={(e) => handleShippingChange('current_address', e.target.value)}
                                 className="w-full p-3 border border-gray-300 rounded-lg mb-4"
                             />
 
-                            {/* City + State + Zip + Country */}
-                            <div className="grid grid-cols-1 gap-4 mb-4">
-                                <input
-                                    type="text"
-                                    placeholder="City"
-                                    value={shippingInfo.city}
-                                    onChange={(e) => handleShippingChange('city', e.target.value)}
-                                    className="w-full p-3 border border-gray-300 rounded-lg"
-                                />
-
-                                <input
-                                    type="text"
-                                    placeholder="Zip/Postal code"
-                                    value={shippingInfo.zip}
-                                    onChange={(e) => handleShippingChange('zip', e.target.value)}
-                                    className="w-full p-3 border border-gray-300 rounded-lg"
-                                />
-                                <select
-                                    className="w-full p-3 border border-gray-300 rounded-lg text-gray-500"
-                                    value={shippingInfo.country}
-                                    onChange={(e) => handleShippingChange('country', e.target.value)}
-                                >
-                                    <option value="" disabled>Country/Region</option>
-                                    <option>Cameroon</option>
-                                    <option>Canada</option>
-                                    <option>France</option>
-                                    <option>United States</option>
-                                </select>
-                            </div>
+                            {/* City */}
+                            <input
+                                type="text"
+                                placeholder="City"
+                                value={shippingInfo.city}
+                                onChange={(e) => handleShippingChange('city', e.target.value)}
+                                className="w-full p-3 border border-gray-300 rounded-lg mb-4"
+                            />
                         </div>
                     </div>
-
                     {/* Customs & Taxes Info (collapsible) */}
                     <div className="mt-10">
                         <h3 className="text-lg font-bold mb-4">Shipping method</h3>

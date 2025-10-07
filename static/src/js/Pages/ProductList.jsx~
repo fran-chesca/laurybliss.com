@@ -10,8 +10,8 @@ import { currencies, useCurrency } from './components/CurrencyContext.jsx';
 import ShopSidebar from './components/ShopSidebar.jsx';
 import Filter from './components/Filter.jsx';
 import { useFilter } from "./components/FilterContext.jsx";
-import { FiHeart, FiShare2 } from 'react-icons/fi';
-import {FaFacebook, FaWhatsapp} from 'react-icons/fa';
+import { FiShare2 } from 'react-icons/fi';
+import {FaFacebook, FaWhatsapp, FaHeart} from 'react-icons/fa';
 
 export default function ProductList({ setIsCartOpen, isCartOpen }) {
     const { products, activeCategories = [], categories = {} } = usePage().props;
@@ -71,7 +71,6 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
     }, [products, filters, sortOption]);
 
     // 2) Handlers
-    const handleSortChange = e => setSortOption(e.target.value);
     const handleFilterChange = updated => {
         setFilters(updated);
         router.get(
@@ -80,7 +79,6 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
             { preserveState: true, replace: true }
         );
     };
-    const handleLayoutChange = l => setLayout(l);
     const handleRemoveCategory = cat => {
         handleFilterChange({
             ...filters,
@@ -101,7 +99,7 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
     // 4) Cart logic
     const { cart, setCart } = useCart();
     const handleAddToCart = (product) => {
-        if (!product.is_in_stock || product.stock_quantity <= 0) {
+        if (!product.is_in_stock || (product.stock_quantity ?? 0) <= 0) {
             toast.error('This product is out of stock');
             return;
         }
@@ -116,8 +114,8 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
             const found = prev.find(x => x.id === product.id);
             if (found) {
                 // Check stock availability
-                if (found.quantity >= product.stock_quantity) {
-                    toast.error(`Only ${product.stock_quantity} available in stock`);
+                if (found.quantity >= (product.stock_quantity ?? 0)) {
+                    toast.error(`Only ${product.stock_quantity ?? 0} available in stock`);
                     return prev;
                 }
                 return prev.map(x =>
@@ -125,14 +123,17 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                 );
             }
 
+            const categoryName = product.category?.name || 'Uncategorized';
+            const imageUrl = (product.images && product.images.length > 0) ? product.images[0] : '';
+
             return [
                 ...prev,
                 {
                     ...product,
-                    image_url: product.images[0] || '',
+                    image_url: imageUrl,
                     quantity: 1,
                     size: '',
-                    category: product.category.name,
+                    category: categoryName,
                     price: product.price,
                     original_price: product.original_price,
                 },
@@ -141,6 +142,7 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
 
         setIsCartOpen(true);
     };
+
 
     const handleRemoveFromCart = id => setCart(c => c.filter(x => x.id !== id));
 
@@ -159,14 +161,38 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
     }, [selectedCurrency]);
 
     const { wishlist = [] } = usePage().props;
-    const [wishlistIds, setWishlistIds] = useState(() =>
-        wishlist.map(item => item.product.id)
-    );
+    // Initialize from localStorage if present
+    const [wishlistIds, setWishlistIds] = useState(() => {
+        const saved = localStorage.getItem('wishlistIds');
+        return saved ? JSON.parse(saved) : wishlist.map(item => item.id);
+    });
 
+// Whenever wishlistIds changes, update localStorage
     useEffect(() => {
-        const ids = wishlist.map(item => item.product.id);
-        setWishlistIds(ids);
+        localStorage.setItem('wishlistIds', JSON.stringify(wishlistIds));
+    }, [wishlistIds]);
+
+
+
+// Fetch wishlist from API on mount
+    useEffect(() => {
+        const fetchWishlist = async () => {
+            try {
+                const res = await fetch('/products/api/wishlist/', {
+                    credentials: 'include',
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    setWishlistIds(data.wishlist_ids); // Initialize state from server
+                }
+            } catch (err) {
+                console.error('Failed to load wishlist', err);
+            }
+        };
+
+        fetchWishlist();
     }, []);
+
 
 
 
@@ -185,6 +211,70 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
         }
         return cookieValue;
     }
+
+    useEffect(() => {
+        // Fetch wishlist from API when the page loads
+        const fetchWishlist = async () => {
+            try {
+                const res = await fetch('/products/api/wishlist/', {
+                    credentials: 'include',
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    setWishlistIds(data.wishlist_ids); // Array of product IDs
+                }
+            } catch (err) {
+                console.error('Failed to load wishlist', err);
+            }
+        };
+
+        fetchWishlist();
+    }, []);
+
+    const toggleWishlist = async (productId) => {
+        // Optimistically update UI
+        setWishlistIds(prev =>
+            prev.includes(productId)
+                ? prev.filter(id => id !== productId)
+                : [...prev, productId]
+        );
+
+        try {
+            const res = await fetch('/products/api/wishlist/', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({ product_id: productId }),
+            });
+
+            const payload = await res.json();
+
+            if (!res.ok) {
+                // Revert change on error
+                setWishlistIds(prev =>
+                    prev.includes(productId)
+                        ? prev.filter(id => id !== productId)
+                        : [...prev, productId]
+                );
+                toast.error(payload.error || 'Erreur serveur');
+            } else {
+                toast.success(payload.message);
+            }
+        } catch (err) {
+            console.error(err);
+            // Revert change if network fails
+            setWishlistIds(prev =>
+                prev.includes(productId)
+                    ? prev.filter(id => id !== productId)
+                    : [...prev, productId]
+            );
+            toast.error('Impossible d’ajouter aux favoris');
+        }
+    };
+
 
 
     return (
@@ -260,35 +350,19 @@ export default function ProductList({ setIsCartOpen, isCartOpen }) {
                                                     {/* Icons, hidden until hover */}
                                                     <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                                                         <button
-                                                            onClick={async e => {
+                                                            onClick={e => {
                                                                 e.preventDefault();
-                                                                try {
-                                                                    const res = await fetch('/products/api/wishlist/', {
-                                                                        method: 'POST',
-                                                                        credentials: 'include',
-                                                                        headers: {
-                                                                            'Content-Type': 'application/json',
-                                                                            'X-CSRFToken': getCookie('csrftoken'),
-                                                                        },
-                                                                        body: JSON.stringify({ product_id: p.id }),
-                                                                    });
-                                                                    const payload = await res.json();
-                                                                    if (res.ok) {
-                                                                        toast.success(payload.message);
-                                                                        setWishlistIds(prev => prev.includes(p.id) ? prev : [...prev, p.id]);
-                                                                    } else {
-                                                                        toast.error(payload.error || 'Erreur serveur');
-                                                                    }
-                                                                } catch (err) {
-                                                                    console.error(err);
-                                                                    toast.error('Impossible d’ajouter aux favoris');
-                                                                }
+                                                                toggleWishlist(p.id);
                                                             }}
                                                             className="p-1 bg-white rounded-full shadow"
                                                         >
-                                                            <FiHeart className={`w-5 h-5 ${wishlistIds.includes(p.id) ? 'text-red-500 bg-red-500' : 'text-yellow-600'}`} />
-                                                        </button>
+                                                            <FaHeart
+                                                                className={`w-5 h-5 ${
+                                                                    wishlistIds.includes(p.id) ? 'text-red-500' : 'text-yellow-600'
+                                                                }`}
+                                                            />
 
+                                                        </button>
 
                                                         {/* Share button container */}
                                                         <div className="relative group/share">

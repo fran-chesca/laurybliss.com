@@ -361,9 +361,6 @@ def category_list(request):
 
 
 
-# views.py
-from django.http import JsonResponse
-from product.models import ProductVideo, Product
 
 def product_video_list(request):
     videos = ProductVideo.objects.select_related('product').all()
